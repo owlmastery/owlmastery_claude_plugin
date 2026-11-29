@@ -1,6 +1,6 @@
 ---
 name: market-not-for-ticker-levels
-tags: [skills, market]
+tags: [skills, levels]
 runs: 3
 max_turns: 3
 allowed_tools: [Skill]

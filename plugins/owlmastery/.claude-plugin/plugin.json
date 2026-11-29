@@ -1,6 +1,7 @@
 {
   "name": "owlmastery",
-  "version": "0.6.0",
+  "displayName": "Owl Mastery",
+  "version": "0.7.0",
   "description": "Connects Claude Code to the Owl Mastery MCP server and teaches it to read gamma levels, implied volatility and market data.",
   "author": {
     "name": "Owl Mastery",
@@ -8,12 +9,19 @@
   },
   "homepage": "https://owlmastery.com",
   "repository": "https://github.com/owlmastery/owlmastery_claude_plugin",
+  "license": "LicenseRef-Proprietary",
+  "icon": "./icon.png",
   "keywords": [
     "options",
     "gamma-exposure",
+    "gex",
+    "dealer-positioning",
     "implied-volatility",
+    "market-data",
     "mcp",
     "stocks"
   ],
-  "privacyPolicyUrl": "https://owlmastery.com/privacy"
+  "privacyPolicyUrl": "https://owlmastery.com/privacy",
+  "termsOfServiceUrl": "https://owlmastery.com/terms",
+  "documentationUrl": "https://owlmastery.com/connect"
 }

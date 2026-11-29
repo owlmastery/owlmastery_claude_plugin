@@ -1,0 +1,1 @@
+Unknown ticker "NVDIA". Call search_tickers with part of the company name to find its symbol.

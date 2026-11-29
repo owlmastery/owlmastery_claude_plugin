@@ -1,6 +1,6 @@
 ---
 name: neither-code-question
-tags: [skills, levels]
+tags: [skills, none]
 runs: 3
 max_turns: 3
 allowed_tools: [Skill]

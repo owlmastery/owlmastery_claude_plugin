@@ -1,6 +1,6 @@
 ---
 name: market-not-for-screen
-tags: [skills, market]
+tags: [skills, screen]
 runs: 3
 max_turns: 3
 allowed_tools: [Skill]

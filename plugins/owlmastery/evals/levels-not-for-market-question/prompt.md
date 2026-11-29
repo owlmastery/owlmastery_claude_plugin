@@ -1,6 +1,6 @@
 ---
 name: levels-not-for-market-question
-tags: [skills, levels]
+tags: [skills, market]
 runs: 3
 max_turns: 3
 allowed_tools: [Skill]
