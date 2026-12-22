@@ -1,8 +1,17 @@
 # Proposed MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. None is built yet. The skills must not mention a new input or field until the server that has it is deployed, or every client gets a tool error.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. None of the numbered ones is built yet. The skills must not mention a new input or field until the server that has it is deployed, or every client gets a tool error. The one exception is a new tool in a skill of its own, when the skill also says what to do without it: a missing tool shows in the tool list before any call, so there is no error. The `greeks` skill does this. On a server without its tools it says the server does not serve Greeks yet, and answers what the other tools cover.
 
-They are ranked by what they save users. Each one removes a step the skills now ask the model to do by hand, or answers a question that no tool answers today.
+The numbered changes are ranked by what they save users. Each one removes a step the skills now ask the model to do by hand, or answers a question that no tool answers today.
+
+## Built
+
+- **Option Greeks (plugin 0.8.0).** Three read-only tools, which the `greeks` skill reads:
+  - `get_greek_exposure`: the seven exposure totals of one ticker with the change from the prior session, and gamma, vanna and charm exposure by strike and expiry.
+  - `get_greek_history`: the seven totals session by session, over 20, 60 or 120 sessions.
+  - `get_contract_greeks`: the Greeks of single option contracts, for up to 3 expirations.
+
+  They reach users with the next deploy of the server. Until then the skill says the server has no Greeks yet.
 
 ## 1. Screen a watchlist
 
@@ -43,6 +52,15 @@ The screens are eight single conditions (`screens.go`). Traders ask for:
 ## 5. Batch volatility
 
 `get_volatility` takes one symbol. Comparing the implied move of several tickers takes one call each. Accept up to 10 symbols, as `get_ticker_levels` does.
+
+## 6. More Greeks
+
+The tools leave these out. The Greeks explorer on owlmastery.com draws them:
+
+- **250 sessions in `get_greek_history`.** It stops at 120, because 250 rows with every field go over the size limit of an answer.
+- **A Greeks chart card.** A `show_greeks` tool, so apps that support MCP Apps draw the exposures as they draw gamma. It needs a new card in the widget.
+- **Grid and surface tools.** GEX, VEX and CEX by strike and expiry at once, and one contract Greek across every listed expiration. `get_contract_greeks` reads 3 expirations per call.
+- **Calls and puts in the history of VEX and CEX.** `get_greek_history` returns the net totals alone.
 
 ## Not proposed
 

@@ -1,0 +1,48 @@
+{
+  "tools": [
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, daily stats, performance per range, four technical signals and the gamma levels. Use it for \"how is AAPL doing\" and to compare a few tickers; pass the symbols of a watchlist or of the movers in one call. Prices are dollars and volume is shares. changePct and performance pct are percents, so -1.5 means -1.5%. Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are strike prices in dollars: callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently), gammaWall, oneDayMin and oneDayMax, and topStrikes, the strikes with the most exposure. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative. A ticker without options data has gamma null. A symbol the data lacks is listed in notFound, not raised as an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_gamma_exposure",
+      "description": "The gamma exposure of one ticker on its latest session. Use it for detail by strike or by expiry; get_ticker_levels already has the key levels and the total. Returns the strikes nearest the spot price (default 30, at most 60, ascending) with net, call and put exposure, the totals over every strike, the exposure per expiry with its days to expiry, one \"later\" total for the expiries after those listed, and the prior session's total to compare with. Exposure is dollars of dealer delta per $1 move in the underlying, calls positive and puts negative, and net is call plus put; each is rounded to 6 significant digits of the largest of the three. Strikes and spot are dollars. A ticker without options data answers an error; use get_ticker_levels for it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as AAPL; find one with search_tickers"
+          },
+          "strikes": {
+            "type": "integer",
+            "description": "how many strikes nearest the spot price to return, 1 to 60, default 30; the totals still cover every strike"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

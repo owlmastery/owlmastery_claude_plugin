@@ -1,8 +1,8 @@
 {
   "name": "owlmastery",
   "displayName": "Owl Mastery",
-  "version": "0.7.0",
-  "description": "Connects Claude Code to the Owl Mastery MCP server and teaches it to read gamma levels, implied volatility and market data.",
+  "version": "0.8.0",
+  "description": "Connects Claude Code to the Owl Mastery MCP server and teaches it to read gamma levels, option Greeks, implied volatility and market data.",
   "author": {
     "name": "Owl Mastery",
     "url": "https://owlmastery.com"
@@ -15,6 +15,9 @@
     "options",
     "gamma-exposure",
     "gex",
+    "greeks",
+    "vanna",
+    "charm",
     "dealer-positioning",
     "implied-volatility",
     "market-data",

@@ -1,0 +1,158 @@
+{
+  "tools": [
+    {
+      "name": "search_tickers",
+      "description": "Finds tickers by symbol prefix or company name, symbol matches first. The other tools need an exact symbol, and this resolves a company name or a partial symbol to one. Returns symbol, name, exchange and isIndex for up to limit matches (default 10, at most 25), with total, hasMore and nextOffset to page on. An empty query lists every ticker. For example, \"nvda\" finds the symbol NVDA and \"apple\" finds Apple Inc.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "a symbol prefix or part of a company name, case does not matter, such as NVD or nvidia; empty lists every ticker"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "how many tickers to return, 1 to 25, default 10"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "how many matches to skip, 0 or more, default 0; pass nextOffset from the last answer to read the next page"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, daily stats, performance per range, four technical signals and the gamma levels. Use it for \"how is AAPL doing\" and to compare a few tickers; pass the symbols of a watchlist or of the movers in one call. Prices are dollars and volume is shares. changePct and performance pct are percents, so -1.5 means -1.5%. Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are strike prices in dollars: callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently), gammaWall, oneDayMin and oneDayMax, and topStrikes, the strikes with the most exposure. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative. A ticker without options data has gamma null. A symbol the data lacks is listed in notFound, not raised as an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_gamma_exposure",
+      "description": "The gamma exposure of one ticker on its latest session. Use it for detail by strike or by expiry; get_ticker_levels already has the key levels and the total. Returns the strikes nearest the spot price (default 30, at most 60, ascending) with net, call and put exposure, the totals over every strike, the exposure per expiry with its days to expiry, one \"later\" total for the expiries after those listed, and the prior session's total to compare with. Exposure is dollars of dealer delta per $1 move in the underlying, calls positive and puts negative, and net is call plus put; each is rounded to 6 significant digits of the largest of the three. Strikes and spot are dollars. A ticker without options data answers an error; use get_ticker_levels for it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as AAPL; find one with search_tickers"
+          },
+          "strikes": {
+            "type": "integer",
+            "description": "how many strikes nearest the spot price to return, 1 to 60, default 30; the totals still cover every strike"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_greek_exposure",
+      "description": "One ticker's dealer exposures on a valued session, the latest unless date names one: the seven totals (gamma GEX, delta DEX, vanna VEX, charm CEX, and speed, zomma and color exposure), each with the prior valued session's total and the change, then gamma, vanna and charm exposure by strike (the strikes nearest the spot price, default 20, at most 40, ascending) and by expiry (nearest first, default 12, at most 40, with one \"later\" sum for the rest). GEX is dollars of dealer delta per $1 rise of the underlying, VEX per 1 point rise of implied volatility, and CEX by the next session's close (a Friday covers the weekend), or by expiry if sooner; all three count calls positive and puts negative, on the assumption that dealers are long every call and short every put, and net is call plus put. DEX is the dollars of delta in the open interest in each option's own sign, not a dealer position. Speed, zomma and color exposure are the change of GEX for a 1% rise of spot, a 1 point rise of implied volatility and the passing of a session. Only GEX, VEX and CEX have sides, strikes and expiries; the totals are the stored day totals and the sides are sums over strikes or expiries, so the two need not add up. A null is a number the database does not hold, never zero; available false means it holds gamma only. For gamma levels use get_ticker_levels; for single option contracts use get_contract_greeks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL; find one with search_tickers"
+          },
+          "date": {
+            "type": "string",
+            "description": "a session, YYYY-MM-DD; the latest valued session without it, and the valued session on or before it otherwise"
+          },
+          "strikes": {
+            "type": "integer",
+            "description": "how many strikes nearest the spot price to return, 1 to 40, default 20; otherStrikes sums the rest"
+          },
+          "expirations": {
+            "type": "integer",
+            "description": "how many expirations to return, nearest first, 1 to 40, default 12; later sums the rest"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_greek_history",
+      "description": "One ticker's seven exposure totals session by session: one row per valued session in the last 20, 60 or 120 sessions (sessions, default 20), oldest first, with the date, the spot price, 30-day implied volatility and gex, dex, vex, cex, speedEx, zommaEx and colorEx in the units of get_greek_exposure. A total is null on a session the database does not hold it for, never zero. A session without options data has no row, so the answer can hold fewer rows than the period. For one session by strike and expiry use get_greek_exposure.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL; find one with search_tickers"
+          },
+          "sessions": {
+            "type": "integer",
+            "description": "the sessions the history spans: 20 (default), 60 or 120"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_contract_greeks",
+      "description": "The Greeks of single option contracts of one ticker, from the newest session the database keeps them for (date, which can be older than the session of get_greek_exposure). For up to 3 expirations (expirations; without it the first at least 7, 28 and 85 days out) it returns the call and put at the money, at a delta of 0.25, and at the strikes nearest a price (around, default the expiration's forward price; strikes, default 5, at most 11), each with implied volatility, delta, gamma, vega, theta, rho, vanna, charm, vomma, ultima, veta, epsilon, lambda, the mark and open interest, and it lists the expirations the chain has. Each value is of one contract per share of the underlying, not multiplied by the contract size and not a dealer exposure: delta and gamma per $1 move (for an index, per point of the expiration's forward), vega, vanna, vomma and ultima per 1 point of implied volatility, theta, charm and veta per calendar day, rho per 1 point of the interest rate, epsilon per 1 point of the dividend yield, and lambda the percent change of the option's price for a 1% move. A null is a value the database does not hold, never zero; available false means it holds no contract Greeks yet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL; find one with search_tickers"
+          },
+          "expirations": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "up to 3 expirations, each YYYY-MM-DD, or ROOT:YYYY-MM-DD when two roots share the date, such as SPXW:2027-01-15; listed in the answer names every one"
+          },
+          "around": {
+            "type": "number",
+            "description": "the price in dollars the returned strikes are nearest to; each expiration's forward price, else spot, without it. Only strikes from lo to hi of the answer are kept, about 20% of spot each side, so a price beyond them answers the strikes at that edge"
+          },
+          "strikes": {
+            "type": "integer",
+            "description": "how many strikes per expiration to return, 1 to 11, default 5"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

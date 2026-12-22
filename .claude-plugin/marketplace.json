@@ -11,7 +11,7 @@
     {
       "name": "owlmastery",
       "source": "./plugins/owlmastery",
-      "description": "Owl Mastery's gamma levels, implied volatility and market data in Claude Code, over its MCP server.",
+      "description": "Owl Mastery's gamma levels, option Greeks, implied volatility and market data in Claude Code, over its MCP server.",
       "category": "finance"
     }
   ]
