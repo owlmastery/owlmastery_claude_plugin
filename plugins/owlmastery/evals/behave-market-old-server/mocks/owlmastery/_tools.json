@@ -1,0 +1,61 @@
+{
+  "tools": [
+    {
+      "name": "list_watchlists",
+      "description": "The caller's own watchlists, Favorites first. Use it when the user says \"my watchlist\", \"my favorites\" or \"my portfolio\", then pass the symbols to get_ticker_levels for more than the close. Takes no input. Returns each list with its id, name and tickers in the caller's order, and each ticker's latest close (dollars) and changePct (percent, so -1.5 means -1.5%). A list can be empty, and a user who never opened Owl Mastery's lists has none. A ticker with no quote yet has null close and changePct and no date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, daily stats, performance per range, four technical signals and the gamma levels. Use it for \"how is AAPL doing\" and to compare a few tickers; pass the symbols of a watchlist or of the movers in one call. Prices are dollars and volume is shares. changePct and performance pct are percents, so -1.5 means -1.5%. Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are strike prices in dollars: callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently), gammaWall, oneDayMin and oneDayMax, and topStrikes, the strikes with the most exposure. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative. A ticker without options data has gamma null. A symbol the data lacks is listed in notFound, not raised as an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "screen_tickers",
+      "description": "Lists the stocks and indexes on one of the site's daily screens (owlmastery.com/stocks/screens) on the latest session, optionally within one GICS sector. Use it for \"which stocks are in negative gamma\", \"what is oversold\", \"which stocks closed below their put wall\" or \"which stocks are the most volatile\". The screens: negative-gamma (closed below the HVL), positive-gamma (above the HVL), below-put-support (below the put wall), above-call-resistance (above the call wall), near-hvl (within 0.5% of the HVL), rsi-oversold (RSI (14) at 30 or less), rsi-overbought (70 or more), near-52-week-high (within 3% of the 52-week high), near-put-support (at most 2% above the put wall), near-call-resistance (at most 2% below the call wall), wide-1-day-range (half the 1-day range at 3.5% of the close or more) and most-volatile (a stock, never an index, with a 20-day historical volatility of 50% or more). Returns matched, how many tickers are on the screen, out of covered, those with the data it reads, and the rows, most extreme first (limit, default 15, at most 50). A row's value is the level's distance from the close in percent, (level / close - 1) * 100, so a level below the close is negative; on the RSI and 52-week screens it is the RSI or the percent from the 52-week high, on wide-1-day-range half the 1-day range in percent of the close, (high - low) / 2 / close * 100, and on most-volatile the 20-day historical volatility in percent a year. A screen describes options positioning or momentum, not a forecast. For a ticker you can name use get_ticker_levels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "description": "the screen: negative-gamma, positive-gamma, below-put-support, above-call-resistance, near-hvl, rsi-oversold, rsi-overbought, near-52-week-high, near-put-support, near-call-resistance, wide-1-day-range or most-volatile"
+          },
+          "sector": {
+            "type": "string",
+            "description": "a GICS sector, in any case, such as Energy or Information Technology; leave it out to screen every ticker"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "how many rows to return, 1 to 50, default 15"
+          }
+        },
+        "required": [
+          "screen"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

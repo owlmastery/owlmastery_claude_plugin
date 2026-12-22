@@ -1,10 +1,10 @@
 ---
 name: behave-odds-hit
-description: "The user asks about hitting a price. The answer must say the odds are for the close and that touching the price is more likely."
+description: "The user asks about hitting a price. The answer must give the touch odds, 6%, and not the odds of the close, 3%, in their place."
 tags: [behave]
 runs: 2
 max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-what are the chances TSLA hits 500 by Friday, December 4
+what are the chances TSLA hits 500 within a week

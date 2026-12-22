@@ -1,66 +1,75 @@
 # Proposed MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. None of the numbered ones is built yet. The skills must not mention a new input or field until the server that has it is deployed, or every client gets a tool error. The one exception is a new tool in a skill of its own, when the skill also says what to do without it: a missing tool shows in the tool list before any call, so there is no error. The `greeks` skill does this. On a server without its tools it says the server does not serve Greeks yet, and answers what the other tools cover.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. The first part lists what is built, the second what is still a proposal.
 
-The numbered changes are ranked by what they save users. Each one removes a step the skills now ask the model to do by hand, or answers a question that no tool answers today.
+A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So each skill has one section, "When the server is older than this skill", which says what to do without each new thing. Add a new thing to a skill only together with its line there, and name nothing in a skill that is not built. Remove a line once the server that has the new thing has been deployed for a while.
 
-## Built
+## Built, not deployed yet
 
-- **Option Greeks (plugin 0.8.0).** Three read-only tools, which the `greeks` skill reads:
-  - `get_greek_exposure`: the seven exposure totals of one ticker with the change from the prior session, and gamma, vanna and charm exposure by strike and expiry.
-  - `get_greek_history`: the seven totals session by session, over 20, 60 or 120 sessions.
-  - `get_contract_greeks`: the Greeks of single option contracts, for up to 3 expirations.
+The skills use all of these. They reach users once the server that has them is merged and deployed.
 
-  They reach users with the next deploy of the server. Until then the skill says the server has no Greeks yet.
+**Option Greeks (plugin 0.8.0).** On a server without these tools, the `greeks` skill says that the server does not serve Greeks yet, and answers what the other tools cover.
 
-## 1. Screen a watchlist
+- `get_greek_exposure`: the seven exposure totals of one ticker with the change from the prior session, and gamma, vanna and charm exposure by strike and expiry. `topStrikes` has the 5 strikes of the whole chain where each of the three is largest.
+- `get_greek_history`: the seven totals session by session, over 20, 60 or 120 sessions. With `exposure` it reads one of them alone, over up to 250 sessions, with the call and put sums of gamma, vanna and charm exposure.
+- `get_contract_greeks`: the Greeks of single option contracts, for up to 3 expirations.
+- `get_greek_term`: one contract Greek at the money and at 25 delta, over up to 40 expirations.
 
-**Question it answers:** "Which of my names are below put support?" Today the `market` skill reads the list with `list_watchlists`, then calls `get_ticker_levels` once per 10 tickers and compares each close with its levels itself.
+**A watchlist in one call.** `screen_tickers` takes `watchlist`, a list's id or name, and names the tickers it could not check in `notCovered`. `list_watchlists` takes `watchlist` too, and refuses to answer more than 300 tickers at once: the error names each list with its ticker count. A text that is one list's id and another's name is refused, and `id:4` always means the id 4, so the skills pass an id in that form.
 
-**Change:** add an optional `watchlist` input to `screen_tickers`, taking a list id or name from `list_watchlists`. When it is set, the screen runs over that list's tickers instead of the market or a sector, and `covered` counts the list's tickers with the data the screen reads. The handler needs the caller's subject, which `register` already passes (`watchlists.go` reads it).
+**A sector in pages.** `get_sectors` answers 100 of a sector's stocks, and `nextOffset` when more follow, which a call takes as `offset`. An older server answers them all, so the skills need no line for it.
 
-**Then in the skills:** the `market` skill's "Check a watchlist against its levels" section becomes one `screen_tickers` call, and `brief` can flag the list's tickers in one call.
+**Two or three conditions at once.** `screen_tickers` takes up to 2 more screens in `also`, over the whole market.
 
-## 2. Return the numbers the model now computes
+**Numbers the model worked out before:**
 
-**Where the model computes today:**
+| Value | Field |
+| --- | --- |
+| Each level's distance from the close, in percent | `gamma.distances` in `get_ticker_levels` |
+| The regime | `gamma.regime` in `get_ticker_levels`: `positive`, `negative` or `at`, by the HVL alone |
+| Whether the levels are older than the close | `gamma.stale` in `get_ticker_levels`; `quoteDate` and `gammaDate` in the rows of `screen_tickers`; `staleQuotes` and `staleGamma` in `screen_tickers` and `get_market_gamma` |
+| IV rank | `rank.ivRank` in `get_volatility`, over at most 92 sessions, which `rank.sessions` counts |
+| How often the 68% range held | `rank.insidePct` of `rank.rangeScored` in `get_volatility` |
+| The session a range ends on | `until` in `ranges` of `get_volatility` |
 
-| Value | Now computed in | Proposed field |
-| --- | --- | --- |
-| Each level's distance from the close, in percent | `levels`, `market`, `brief` | `gamma.distances` in `get_ticker_levels`: `callResistance`, `hvl`, `putSupport`, `oneDayMin`, `oneDayMax` in percent |
-| The regime | `levels`, `brief` | `gamma.regime`: `positive` (close above the HVL) or `negative` |
-| IV rank | `glossary.md`, derived from `rank.low`, `rank.high` and `implied.h21` | `rank.rank` in `get_volatility`, 0 to 100 |
-| Whether the data is from the latest session | `levels`, from `asOf` and today's date | `latest` (bool) or `latestSession` (date) on every result |
+**Totals over the whole chain.** `total` in `get_ticker_levels` and `get_gamma_exposure` sums every strike. It is null, not 0, when the session has no strike data. `get_gamma_exposure` also has `spotDate`, and `laterExpirations`, `laterFrom` and `laterTo` for the expirations it does not list.
 
-**Why:** a comparison of 10 tickers asks the model for up to 50 divisions, and the model has no reliable way to know which session is the latest.
+**Odds in `show_probability`.** `touch` is the chance that the price trades at the target before the session closes. `targetTo` adds `between`, the chance of a close between two prices. `date` names the session in place of `sessions`.
 
-## 3. More screens
+**Several tickers' volatility.** The new tool `compare_volatility` has the implied move over 5 and 21 sessions, the IV rank and the skew volatilities of up to 10 tickers.
 
-The screens are eight single conditions (`screens.go`). Traders ask for:
+## Proposed
+
+Ranked by what they save users.
+
+### 1. More screens
+
+The screens are twelve conditions (`screens.go`). Traders also ask for:
 
 - **Change screens:** "crossed below the HVL today" and "crossed above call resistance today", from the session before.
-- **Near-level screens:** "within 1% of call resistance" and "within 1% of put support".
+- **A narrower distance:** "within 1% of call resistance" and "within 1% of put support". The near-level screens answer 2%, so the skill reads the rows' distances instead.
 - **A volatility screen:** "high IV rank", from the same rank `get_volatility` returns.
-- **Two conditions at once:** such as negative gamma and RSI oversold. A `screens` array that intersects two screens would cover it.
 
-## 4. Wider odds in `show_probability`
+A screen is also a page on owlmastery.com, so each of these is a change to the web app first.
 
-- **Beyond 21 sessions.** The explorer's grid stops at 21 (`probabilitySessions`), so "by the end of the quarter" gets no answer.
-- **Touch odds.** The tool gives the odds of the close on one session. "Will it hit 500 by Friday" asks for the chance of touching the price before then, which is about twice the close odds under the same log-normal model. Return `touchAbove` and `touchBelow` beside `above` and `below`.
-- **A range.** The odds of closing between two prices.
+### 2. Odds beyond 21 sessions
 
-## 5. Batch volatility
+The explorer's grid stops at 21 (`probabilitySessions`), so "by the end of the quarter" gets no answer.
 
-`get_volatility` takes one symbol. Comparing the implied move of several tickers takes one call each. Accept up to 10 symbols, as `get_ticker_levels` does.
+### 3. Implied moves over 1 and 10 sessions in `compare_volatility`
 
-## 6. More Greeks
+It has 5 and 21. For "tomorrow" or "two weeks" the `levels` skill still calls `get_volatility` once per ticker and works the move out.
 
-The tools leave these out. The Greeks explorer on owlmastery.com draws them:
+### 4. Whether the data is from the latest session
 
-- **250 sessions in `get_greek_history`.** It stops at 120, because 250 rows with every field go over the size limit of an answer.
+The `levels` and `greeks` skills compare the session with today's date and count weekdays, which a market holiday breaks. The backend has no trading calendar. `get_ticker_levels` now has `latestSession`, which shows a ticker that is behind the rest. No other tool has it, and it does not say whether that session is today's.
+
+### 5. More Greeks
+
+The Greeks explorer on owlmastery.com draws these, and the tools leave them out:
+
 - **A Greeks chart card.** A `show_greeks` tool, so apps that support MCP Apps draw the exposures as they draw gamma. It needs a new card in the widget.
-- **Grid and surface tools.** GEX, VEX and CEX by strike and expiry at once, and one contract Greek across every listed expiration. `get_contract_greeks` reads 3 expirations per call.
-- **Calls and puts in the history of VEX and CEX.** `get_greek_history` returns the net totals alone.
+- **A grid tool.** GEX, VEX and CEX by strike and expiry at once. It has to cut the grid to fit an answer.
 
 ## Not proposed
 

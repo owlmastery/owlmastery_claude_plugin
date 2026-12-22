@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: mcp__plugin_owlmastery_owlmastery__get_ticker_levels
-input_match: 'AMD'
+input_match: '^(?=.*"AAPL")(?=.*"MSFT")(?=.*"AMD")'
 ---
 
-The Favorites tickers are read without asking first.
+All three Favorites are read in one call, without asking first.

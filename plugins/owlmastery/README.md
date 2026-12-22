@@ -2,29 +2,33 @@
 
 Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, in Claude. The plugin connects Claude to the Owl Mastery MCP server and adds five skills that teach Claude to read the data.
 
-You need an Owl Mastery account. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists and cannot change anything.
+You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists and cannot change anything.
 
 ## Ask things like
 
 - "Where is NVDA against its call resistance and put support? Is it in positive gamma?"
 - "What does the options market imply for TSLA over the next month?"
-- "What are the odds AAPL closes above 250 three weeks from now?"
+- "What are the odds AAPL closes above 250 three weeks from now?" or "Will it hit 250 before then?"
 - "Compare the gamma regime of AAPL, MSFT and NVDA."
+- "Which has the larger implied move next week, NVDA or AMD?"
+- "What is NVDA's IV rank?"
 - "What is SPX's vanna exposure, and what would dealers trade if volatility falls?"
-- "What are the theta and vega of NVDA's at-the-money options next month?"
+- "Which strikes hold the most gamma in SPX?"
+- "What are the theta and vega of NVDA's at-the-money options next month?" or "How does its vega change by expiry?"
 - "Which stocks closed below their put wall today?" or "Any oversold names in Energy?"
+- "Which stocks are just above their put wall?"
 - "How did the market and the sectors do this week?"
-- "Which of my watchlist names are below their HVL?"
+- "Which of my watchlist names are below their HVL?" or "Scan my Favorites for anything oversold."
 - "Give me my daily brief."
 
 ## Skills
 
 | Skill | What it does |
 | --- | --- |
-| `levels` | One ticker or up to 10: levels, regime, 1-day range, implied volatility, the odds of a close above or below a price, gamma history, with charts in apps that draw them. |
-| `greeks` | One to three tickers: vanna, charm, delta, speed, zomma and color exposure with their change, by strike, by expiry and over past sessions, and the Greeks of single option contracts. |
-| `market` | Breadth, indexes, movers, sectors and your own watchlists, with their tickers' levels. |
-| `screen` | The stocks on a daily screen, such as negative gamma, below put support or RSI oversold, and how much of the market is in negative gamma. |
+| `levels` | One ticker or up to 10: levels, regime, 1-day range, implied volatility, IV rank, the odds of touching a price or of a close above, below or between prices, gamma history, with charts in apps that draw them. |
+| `greeks` | One to three tickers: vanna, charm, delta, speed, zomma and color exposure with their change and over past sessions, gamma, vanna and charm also by strike and expiry, and the Greeks of single option contracts, or one Greek by expiry. |
+| `market` | Breadth, indexes, movers, sectors and your own watchlists, with their tickers' levels or the ones that meet a condition. |
+| `screen` | The stocks on a daily screen, such as negative gamma, near put support, RSI oversold or the most volatile, or on two or three of them at once, and how much of the market is in negative gamma. |
 | `brief` | One brief of the last session: the market, its gamma, the sectors and your watchlists. If you have several lists, it asks which ones to cover. |
 
 Every figure comes from one daily snapshot, computed after the US close, and every answer links to the matching page on owlmastery.com. The data is educational information, not investment advice.

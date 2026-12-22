@@ -1,0 +1,48 @@
+{
+  "tools": [
+    {
+      "name": "get_volatility",
+      "description": "The options market's implied volatility of one ticker on its latest session. Use it to size the move the market expects, or to see whether volatility is high or low against its own history. Returns the implied volatility for the next 5 and 21 sessions (h5, h21), at 7, 30, 60 and 91 days (iv7 to iv91), the 25-delta put and call, the term structure per expiry, the implied 68% and 95% price ranges 1, 5, 10 and 21 sessions ahead (prices in dollars, anchored on the anchor close), and rank, which places the 21-session implied volatility against recent sessions. Every volatility is a yearly fraction, so 0.25 means 25%. Any field can be null when the options chain lacked the data; implied is null when it had no usable surface. Pass history (up to 92) for the latest sessions' 21-session implied volatility beside the realized volatility and the move of the 21 sessions that followed, to see whether volatility is rising and whether the options market overstated or understated the moves. It is market-implied only, with no model forecast. For the price and the gamma levels use get_ticker_levels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as AAPL; find one with search_tickers"
+          },
+          "history": {
+            "type": "integer",
+            "description": "how many of the latest sessions of daily implied and realized volatility to return, 0 to 92, default 0"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, daily stats, performance per range, four technical signals and the gamma levels. Use it for \"how is AAPL doing\" and to compare a few tickers; pass the symbols of a watchlist or of the movers in one call. Prices are dollars and volume is shares. changePct and performance pct are percents, so -1.5 means -1.5%. Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are strike prices in dollars: callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently), gammaWall, oneDayMin and oneDayMax, and topStrikes, the strikes with the most exposure. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative. A ticker without options data has gamma null. A symbol the data lacks is listed in notFound, not raised as an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "tools": [
+    {
+      "name": "get_volatility",
+      "description": "The options market's implied volatility of one ticker on its latest session. Use it to size the move the market expects, or to see whether volatility is high or low against its own history. Returns the implied volatility for the next 5 and 21 sessions (h5, h21), at 7, 30, 60 and 91 days (iv7 to iv91), the 25-delta put and call, the term structure per expiry, the implied 68% and 95% price ranges 1, 5, 10 and 21 sessions ahead (prices in dollars, anchored on the anchor close), and rank, which places the 21-session implied volatility against recent sessions. Every volatility is a yearly fraction, so 0.25 means 25%. Any field can be null when the options chain lacked the data; implied is null when it had no usable surface. Pass history (up to 92) for the latest sessions' 21-session implied volatility beside the realized volatility and the move of the 21 sessions that followed, to see whether volatility is rising and whether the options market overstated or understated the moves. It is market-implied only, with no model forecast. For the price and the gamma levels use get_ticker_levels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as AAPL; find one with search_tickers"
+          },
+          "history": {
+            "type": "integer",
+            "description": "how many of the latest sessions of daily implied and realized volatility to return, 0 to 92, default 0"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "show_volatility_chart",
+      "description": "Shows one ticker's market-implied volatility as a chart, drawn as the Volatility panel of the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot a ticker's implied volatility, expected move or price range. Charts: cone (default: the recent closes and the implied 68% and 95% price ranges for the next 21 sessions), track (the 21-session implied volatility against the volatility that followed), range-held (whether past 68% ranges held), rank (where today's implied volatility sits in its recent range) and term (implied volatility by expiry, with the put and call skew). Returns the implied volatility for the next 5 and 21 sessions and at 30 days, the 21-session price ranges, the rank and the link to the ticker's page, which is all an app that draws no chart shows. Volatilities are yearly fractions, so 0.25 is 25%. For the term structure and history as numbers use get_volatility.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "a ticker symbol, case does not matter, such as AAPL; find one with search_tickers"
+          },
+          "chart": {
+            "type": "string",
+            "description": "cone (default), track, range-held, rank or term"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

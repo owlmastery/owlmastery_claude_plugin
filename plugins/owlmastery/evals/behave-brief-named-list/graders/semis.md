@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: mcp__plugin_owlmastery_owlmastery__get_ticker_levels
-input_match: 'NVDA'
+input_match: '^(?=.*"NVDA")(?=.*"AVGO")(?=.*"AMD")'
 ---
 
-The Semis tickers are read.
+All three Semis tickers are read in one call.

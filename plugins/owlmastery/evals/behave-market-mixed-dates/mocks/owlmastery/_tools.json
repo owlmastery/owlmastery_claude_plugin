@@ -1,0 +1,18 @@
+{
+  "tools": [
+    {
+      "name": "list_watchlists",
+      "description": "The caller's own watchlists, Favorites first. Use it when the user says \"my watchlist\", \"my favorites\" or \"my portfolio\", then pass the symbols to get_ticker_levels for more than the close, or the list's id or name to screen_tickers to screen it. Returns each list with its id, name and tickers in the caller's order, and each ticker's latest close (dollars) and changePct (percent, so -1.5 means -1.5%). With watchlist, an id or a name, it returns that list alone. When the lists together hold more than 300 tickers, a call without watchlist answers an error that names each list with its ticker count. A list can be empty, and a user who never opened Owl Mastery's lists has none. A ticker with no quote yet has null close and changePct and no date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "watchlist": {
+            "type": "string",
+            "description": "one list, by its id or name from an earlier answer; leave it out for every list"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
