@@ -72,7 +72,7 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The five skills add about 1,380 tokens to every session. A skill's body loads only when it fires: about 5,600 tokens for `levels`, 4,100 for `greeks`, 2,300 for `market`, 3,200 for `screen` and 2,400 for `brief`. These are the command's projected figures.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The five skills add about 1,380 tokens to every session. A skill's body loads only when it fires: about 4,200 tokens for `levels`, 3,300 for `greeks`, 2,000 for `market`, 2,400 for `screen` and 2,100 for `brief`. These are the command's projected figures.
 
 The suite in `plugins/owlmastery/evals/` has two kinds of case.
 
