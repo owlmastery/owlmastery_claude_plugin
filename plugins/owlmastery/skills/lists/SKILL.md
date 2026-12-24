@@ -1,7 +1,7 @@
 ---
 name: lists
 description: "Use when the user wants to change their stock watchlists or Favorites, even if they do not name Owl Mastery: create or rename a list, or add or remove tickers, such as \"add TSM to my Semis list\" or \"make a watchlist of these\". Every change is previewed and saved only after the user confirms it. Not for reading or screening a list (market skill), deleting or reordering a list, a portfolio, price alerts, writing code, or recommending what to add."
-allowed-tools: mcp__plugin_owlmastery_owlmastery__list_watchlists mcp__plugin_owlmastery_owlmastery__search_tickers mcp__plugin_owlmastery_owlmastery__change_watchlist
+allowed-tools: mcp__plugin_owlmastery_owlmastery__get_preferences mcp__plugin_owlmastery_owlmastery__list_watchlists mcp__plugin_owlmastery_owlmastery__search_tickers mcp__plugin_owlmastery_owlmastery__change_watchlist
 argument-hint: "[change]"
 ---
 
@@ -29,6 +29,10 @@ A preview ends after 10 minutes. When it has ended, or the list has changed sinc
 ## 3. Report
 
 After `saved: true` or `already: true`, or once the user or the card says it is saved, say in one sentence what changed, and give the `url`. With `already`, `tickers` is empty, but the list is not. Never say a change is saved before that. If the user declined, say that nothing was saved.
+
+## Follow the saved preferences
+
+When `get_preferences` is among the tools and you have to ask which list, call it once and offer its `watchlist` first. Never change that list because it is saved: the user names the list. Its `answerLength` and `wording` never shorten a preview, a question or a report. When the tool is missing or its call fails, go on without it and do not mention it.
 
 ## What it cannot do
 

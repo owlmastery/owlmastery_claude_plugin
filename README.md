@@ -1,6 +1,6 @@
 # Owl Mastery for Claude Code
 
-A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data, and lets it change your watchlists if you allow that. The plugin adds six skills that teach Claude how to use it.
+A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data, and lets it change your watchlists if you allow that. The plugin adds eight skills that teach Claude how to use it.
 
 **Status.** The server answers at `https://owlmastery.com/mcp` and signs you in with your Owl Mastery account through OAuth. To test against a local API, see [Test against localhost](#test-against-localhost).
 
@@ -34,10 +34,14 @@ You see and disconnect your connections in Owl Mastery under **Profile**, **Conn
 - **Skill `screen`** (`/owlmastery:screen negative-gamma Energy`). Lists the stocks on one, two or three of the daily screens at once, such as negative gamma, near put support, RSI oversold or the most volatile, in the market or one sector, and counts how many stocks closed above or below their levels.
 - **Skill `brief`** (`/owlmastery:brief Semis`). One brief of the last session: the market and the indexes, how much of the market closed below its HVL, the leading and lagging sectors, and where your watchlists' tickers closed against their levels. Name one or more lists, or say all of them. With several lists and none named, it asks which ones you mean, giving each list's name and ticker count. It briefs up to 50 tickers, and summarizes each list when there are more than 15.
 - **Skill `lists`** (`/owlmastery:lists add TSM to Semis`). Creates or renames a watchlist, or adds or removes tickers. It previews each change, and saves it only after you confirm. It works when you ticked the box that lets it change your lists as you connected.
+- **Skill `learn`** (`/owlmastery:learn vanna AAPL`). Explains a term in Owl Mastery's own words, shows it on one real ticker and links its Learn guide. Asked for a lesson or a quiz, it also writes three questions with their answers. It answers the question that the **Explain this** button on a chart card sends to the chat. The definitions ship with the plugin, so an explanation works before you connect.
+- **Skill `start`** (`/owlmastery:start`). A short tour after you install: it checks the sign-in, says what the data is, asks whether you are new to this, invest in stocks or trade options, and shows one example and three questions to try.
+
+Every skill follows the settings you save under **Answers in AI apps** on your Owl Mastery profile page: a default list, short or full answers, and plain or expert words. What you ask in the chat comes first, and the plugin only reads them.
 
 Two tools change watchlists, `change_watchlist` (a preview) and `apply_watchlist_change` (the save), and exist only on a connection you allowed that for. Claude Code asks before `apply_watchlist_change`, because no skill lists it in `allowed-tools`: keep it so, and do not choose "always allow" for it.
 
-The server has twenty read-only tools for Claude: `search_tickers`, `get_ticker_levels`, `get_gamma_exposure`, `get_gamma_history`, `get_greek_exposure`, `get_greek_history`, `get_contract_greeks`, `get_greek_term`, `get_volatility`, `compare_volatility`, `get_market_overview`, `get_sectors`, `list_watchlists`, `screen_tickers`, `get_market_gamma`, `show_price_chart`, `show_gamma_chart`, `show_volatility_chart`, `show_probability` and `show_gex_explorer`. The five `show_` tools return a short summary with the key numbers and a link to the page on owlmastery.com, and apps that support MCP Apps draw a chart or an explorer from it. A twenty-first tool, `get_gex_history`, serves the GEX explorer card, and the model does not see it. The server describes their inputs itself, so the skills name the tools and leave the schemas out. A plugin update can arrive before the server's: each skill says what to do when a tool, an input or a field it names is not there yet, and [docs/server-changes.md](docs/server-changes.md) lists them, with the date the server got them. Each skill's `allowed-tools` line lets Claude Code call the tools the skill uses without a prompt. A plugin's MCP tool is named `mcp__plugin_<plugin>_<server>__<tool>`, so `get_ticker_levels` of the `owlmastery` server in the `owlmastery` plugin is `mcp__plugin_owlmastery_owlmastery__get_ticker_levels`.
+The server has twenty-one read-only tools for Claude: `get_preferences`, `search_tickers`, `get_ticker_levels`, `get_gamma_exposure`, `get_gamma_history`, `get_greek_exposure`, `get_greek_history`, `get_contract_greeks`, `get_greek_term`, `get_volatility`, `compare_volatility`, `get_market_overview`, `get_sectors`, `list_watchlists`, `screen_tickers`, `get_market_gamma`, `show_price_chart`, `show_gamma_chart`, `show_volatility_chart`, `show_probability` and `show_gex_explorer`. The five `show_` tools return a short summary with the key numbers and a link to the page on owlmastery.com, and apps that support MCP Apps draw a chart or an explorer from it. One more tool, `get_gex_history`, serves the GEX explorer card, and the model does not see it. The server describes their inputs itself, so the skills name the tools and leave the schemas out. A plugin update can arrive before the server's: each skill says what to do when a tool, an input or a field it names is not there yet, and [docs/server-changes.md](docs/server-changes.md) lists them, with the date the server got them. Each skill's `allowed-tools` line lets Claude Code call the tools the skill uses without a prompt. A plugin's MCP tool is named `mcp__plugin_<plugin>_<server>__<tool>`, so `get_ticker_levels` of the `owlmastery` server in the `owlmastery` plugin is `mcp__plugin_owlmastery_owlmastery__get_ticker_levels`.
 
 ## Test against localhost
 
@@ -75,7 +79,7 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The six skills add about 1,570 tokens to every session. A skill's body loads only when it fires: about 4,200 tokens for `levels`, 3,300 for `greeks`, 2,000 for `market`, 2,300 for `screen`, 2,100 for `brief` and 1,200 for `lists`. These are the command's projected figures.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The eight skills add about 2,100 tokens to every session. A skill's body loads only when it fires: about 4,400 tokens for `levels`, 3,600 for `greeks`, 2,400 for `market`, 2,500 for `screen`, 2,400 for `brief`, 1,900 for `learn`, 1,500 for `lists` and 1,500 for `start`. These are the command's projected figures.
 
 The suite in `plugins/owlmastery/evals/` has two kinds of case.
 
@@ -110,6 +114,8 @@ Results go to `evals/results/`, which git ignores.
 
 The skills in `plugins/owlmastery/skills/` also ship in the Codex plugin repository. After you edit a skill in either repository, copy its `SKILL.md` body and its `references/` folder to the other repository unchanged. Each skill folder has its own copy of `references/connect.md`, the steps to connect each client, and every copy is the same file. The only difference allowed is in the frontmatter. The Claude Code copy has the `allowed-tools` and `argument-hint` lines, and the Codex copy leaves them out. The skill text has no client-specific wording, so the body needs no edits. Run `scripts/check-sync.sh` with the path of the Codex repository. It checks that every copy of `connect.md` is the same and that the two `skills/` folders differ only in the `allowed-tools` and `argument-hint` lines.
 
+`skills/learn/references/terms.md` is generated from the glossary and the Learn guides of owlmastery.com. Never edit it by hand. Pass the path of the Owl Mastery repository as the second argument, and the script also checks that the file matches the site.
+
 ## Layout
 
 ```text
@@ -129,6 +135,8 @@ plugins/owlmastery/
   skills/screen/                    SKILL.md and references/connect.md
   skills/brief/                     SKILL.md and references/connect.md
   skills/lists/                     SKILL.md and references/connect.md
+  skills/learn/                     SKILL.md, references/terms.md (generated) and references/connect.md
+  skills/start/                     SKILL.md and references/connect.md
   evals/                            trigger and behaviour cases for claude plugin eval, and their mocks
 ```
 

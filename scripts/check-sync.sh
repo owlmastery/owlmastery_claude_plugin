@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that the skills match across their copies.
-# Usage: scripts/check-sync.sh [path to the Codex plugin repository]
+# Usage: scripts/check-sync.sh [path to the Codex plugin repository] [path to the Owl Mastery repository]
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 skills="$here/plugins/owlmastery/skills"
@@ -27,6 +27,20 @@ if [ -d "$codex/plugins/owlmastery/skills" ]; then
   fi
 else
   echo "no Codex repository at $codex; skipped that check"
+fi
+
+# The learn skill's terms are generated from the site's glossary. This needs bun and the site's node_modules.
+app="${2:-}"
+if [ -n "$app" ]; then
+  terms="$(mktemp)"
+  trap 'rm -f "$terms"' EXIT
+  if ! (cd "$app/frontend" && bun scripts/plugin-terms.ts) > "$terms"; then
+    echo "could not generate the terms from $app"
+    status=1
+  elif ! cmp -s "$terms" "$skills/learn/references/terms.md"; then
+    echo "skills/learn/references/terms.md is behind the site: generate it again with frontend/scripts/plugin-terms.ts"
+    status=1
+  fi
 fi
 
 [ "$status" -eq 0 ] && echo "skills in sync"
