@@ -16,10 +16,11 @@ for f in "$skills"/*/references/connect.md; do
   fi
 done
 
-# The Codex copy differs only in the allowed-tools and argument-hint lines.
+# The Codex copy differs only in frontmatter lines, and in config's agents/openai.yaml, which stands in for
+# disable-model-invocation.
 codex="${1:-$here/../owlmastery_openai_plugin}"
 if [ -d "$codex/plugins/owlmastery/skills" ]; then
-  extra="$(diff -r "$skills" "$codex/plugins/owlmastery/skills" | grep -E '^([<>]|Only in|Binary files)' | grep -v -E '^< (allowed-tools|argument-hint):' || true)"
+  extra="$(diff -r "$skills" "$codex/plugins/owlmastery/skills" | grep -E '^([<>]|Only in|Binary files)' | grep -v -E '^< (allowed-tools|argument-hint|disable-model-invocation):|^Only in .*/config: agents$' || true)"
   if [ -n "$extra" ]; then
     echo "the Codex skills differ beyond the frontmatter:"
     diff -r "$skills" "$codex/plugins/owlmastery/skills" || true

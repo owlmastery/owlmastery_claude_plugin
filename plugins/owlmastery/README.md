@@ -1,6 +1,6 @@
 # Owl Mastery
 
-Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, in Claude. ETFs are not covered. The plugin connects Claude to the Owl Mastery MCP server and adds eight skills that teach Claude to use it.
+Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, in Claude. ETFs are not covered. The plugin connects Claude to the Owl Mastery MCP server and adds nine skills that teach Claude to use it.
 
 You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
 
@@ -37,7 +37,7 @@ You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI
 | `learn` | Explains a term in Owl Mastery's own words, with a real ticker as the example and a link to its guide, or teaches it with three questions. |
 | `start` | A short tour for a new user: checks the sign-in, says what the data is, and shows one example and three questions to try. |
 
-Every skill follows the settings you save under **Answers in AI apps** on your Owl Mastery profile page: a default list, short or full answers, and plain or expert words. What you ask in the chat comes first, and the plugin only reads them.
+**Your settings.** Suggested next questions, charts on or off, short or full answers, plain or expert words, how far ahead odds look, and a default list. Change them with `/owlmastery:config`, by asking in the chat ("stop suggesting"), or under **Answers in AI apps** on your Owl Mastery profile page. They are saved in your account, so every connected app follows them. What you ask in the chat comes first.
 
 In a terminal no chart is drawn: the answer has the numbers and the link. Some questions need a server version that can arrive after this plugin, such as max pain, the highest IV rank or which stocks crossed their HVL. The skills say so when it is not there yet.
 

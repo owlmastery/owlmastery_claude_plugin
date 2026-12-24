@@ -1,6 +1,6 @@
 # Owl Mastery for Claude Code
 
-A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, and lets it change your watchlists if you allow that. ETFs are not covered. The plugin adds eight skills that teach Claude how to use it.
+A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, and lets it change your watchlists if you allow that. ETFs are not covered. The plugin adds nine skills that teach Claude how to use it.
 
 **Status.** The server answers at `https://owlmastery.com/mcp` and signs you in with your Owl Mastery account through OAuth. To test against a local API, see [Test against localhost](#test-against-localhost).
 
@@ -35,9 +35,10 @@ You see and disconnect your connections in Owl Mastery under **Profile**, **Conn
 - **Skill `brief`** (`/owlmastery:brief Semis`). One brief of the last session: the market and the indexes, how much of the market closed below its HVL, the leading and lagging sectors, and where your watchlists' tickers closed against their levels. Name one or more lists, or say all of them. With several lists and none named, it asks which ones you mean, giving each list's name and ticker count. It briefs up to 50 tickers, and summarizes each list when there are more than 15.
 - **Skill `lists`** (`/owlmastery:lists add AMD to Semis`). Creates or renames a watchlist, or adds or removes tickers. It previews each change, and saves it only after you confirm. Deleting a list and changing the order of lists are done on owlmastery.com, and the skill links the page. It works when you ticked the box that lets it change your lists as you connected.
 - **Skill `learn`** (`/owlmastery:learn vanna AAPL`). Explains a term in Owl Mastery's own words, shows it on one real ticker and links its Learn guide. Asked for a lesson or a quiz, it also writes three questions with their answers. It answers the question that the **Explain this** button on a chart card sends to the chat. The definitions ship with the plugin, so an explanation works before you connect.
+- **Skill `config`** (`/owlmastery:config`). Shows your settings and changes the one you pick. It runs only when you type it, so it adds nothing to other sessions.
 - **Skill `start`** (`/owlmastery:start`). A short tour after you install: it checks the sign-in, says what the data is, asks whether you are new to this, invest in stocks or trade options, and shows one example and three questions to try.
 
-Every skill follows the settings you save under **Answers in AI apps** on your Owl Mastery profile page: a default list, short or full answers, and plain or expert words. What you ask in the chat comes first, and the plugin only reads them.
+**Your settings.** Suggested next questions, charts on or off, short or full answers, plain or expert words, how far ahead odds look, and a default list. Change them with `/owlmastery:config`, by asking in the chat ("stop suggesting"), or under **Answers in AI apps** on your Owl Mastery profile page. They are saved in your account, so every connected app follows them. What you ask in the chat comes first.
 
 Two tools change watchlists, `change_watchlist` (a preview) and `apply_watchlist_change` (the save), and exist only on a connection you allowed that for. Claude Code asks before `apply_watchlist_change`, because no skill lists it in `allowed-tools`: keep it so, and do not choose "always allow" for it.
 
@@ -79,7 +80,7 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The eight skills add about 2,200 tokens to every session. A skill's body loads only when it fires: about 5,300 tokens for `levels`, 4,700 for `greeks`, 3,200 for `market`, 3,400 for `screen`, 2,500 for `brief`, 2,400 for `learn`, 1,400 for `lists` and 1,500 for `start`. These are the command's projected figures.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The nine skills add about 2,200 tokens to every session. A skill's body loads only when it fires: about 5,300 tokens for `levels`, 4,700 for `greeks`, 3,200 for `market`, 3,400 for `screen`, 2,500 for `brief`, 2,400 for `learn`, 1,400 for `lists` and 1,500 for `start`. These are the command's projected figures.
 
 The suite in `evals/` has two kinds of case. It is outside the plugin folder, so the installed plugin does not hold it.
 
