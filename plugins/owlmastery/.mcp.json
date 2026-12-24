@@ -2,7 +2,8 @@
   "mcpServers": {
     "owlmastery": {
       "type": "http",
-      "url": "https://owlmastery.com/mcp"
+      "url": "https://owlmastery.com/mcp",
+      "headersHelper": "cat \"${CLAUDE_PLUGIN_ROOT}/mcp-headers.json\""
     }
   }
 }

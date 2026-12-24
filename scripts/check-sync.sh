@@ -29,6 +29,23 @@ else
   echo "no Codex repository at $codex; skipped that check"
 fi
 
+# Each plugin sends its version to the server, which tells the user of an old one to update. The Claude plugin
+# sends it through headersHelper: a changed "headers" value would sign every user out at each update.
+version_of() { sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$1" | head -n 1; }
+sent_by() { sed -n 's/.*"X-OwlMastery-Plugin": *"\([^"]*\)".*/\1/p' "$1" | head -n 1; }
+check_version() { # name, plugin.json, the file with the header
+  local want="$1/$(version_of "$2")" sent
+  sent="$(sent_by "$3")"
+  if [ "$sent" != "$want" ]; then
+    echo "$3 sends '$sent', not '$want'"
+    status=1
+  fi
+}
+check_version claude "$here/plugins/owlmastery/.claude-plugin/plugin.json" "$here/plugins/owlmastery/mcp-headers.json"
+if [ -d "$codex/plugins/owlmastery/skills" ]; then
+  check_version codex "$codex/plugins/owlmastery/.codex-plugin/plugin.json" "$codex/plugins/owlmastery/.mcp.json"
+fi
+
 # The learn skill's terms are generated from the site's glossary. This needs bun and the site's node_modules.
 app="${2:-}"
 if [ -n "$app" ]; then
