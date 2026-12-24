@@ -1,0 +1,126 @@
+{
+  "tools": [
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, sector, daily stats, performance per range (1w to 5y), four technical signals and the gamma levels, with those of the valued day before (gamma.prior). It answers \"how is AAPL doing\", compares a few tickers, and takes the symbols of a watchlist or of the movers, up to 10 per call. Prices are dollars, volume is shares, and changePct and performance pct are percents (-1.5 is -1.5%). Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are in dollars: the strikes callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently) and gammaWall, the prices oneDayMin and oneDayMax (the 1-day range at the 30-day implied volatility), and topStrikes, up to ten strikes in rank order, ranked by the size of net gamma exposure times net delta exposure, with five strikes inside the 1-day range first. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative; it is null when the session has levels but no strike data, which does not mean 0. gamma.regime is positive when the close is above the HVL, negative when it is below and at when they are equal; it says where the close sits, not the sign of gamma.total. gamma.distances are how far each level is from the close in percent, positive above the close. gamma.date can be a session before the quote's, and gamma.stale is then true. gamma is null without gamma data. A symbol the data lacks is in notFound, not an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbols": {
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "search_tickers",
+      "description": "Finds tickers by symbol prefix or company name, symbol matches first. The other tools need an exact symbol, and this resolves a company name or a partial symbol to one. Returns symbol, name, exchange and isIndex for up to limit matches (default 10, at most 25), with total, hasMore and nextOffset to page on. An empty query lists every ticker. For example, \"nvda\" finds the symbol NVDA and \"apple\" finds Apple Inc.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "how many tickers to return, 1 to 25, default 10",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "offset": {
+            "description": "how many matches to skip, 0 or more, default 0; pass nextOffset from the last answer to read the next page",
+            "type": "integer"
+          },
+          "query": {
+            "description": "a symbol prefix or part of a company name, case does not matter, such as NVD or nvidia; empty lists every ticker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_market_overview",
+      "description": "The market over one range, as the Overview page shows it. Use it for \"how did the market do today or this week\" and to find the biggest movers. Returns the breadth (how many stocks rose, fell or stayed flat, indexes left out), the indexes' moves, the top gainers and the top losers (limit of each, default 10, at most 25), and on 1d the count of stocks at a 52-week high or low. Moves run from the close of the range's first session to the latest close, so 1d is the last session. changePct is in percent, so -1.5 means -1.5%, and close and fromClose are dollars. get_ticker_levels has more on the movers, 10 per call. For the sectors behind the move use get_sectors.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "how many gainers and how many losers to return, 1 to 25, default 10",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "range": {
+            "description": "the span of the move: 1d (the last session), 1w, 2w, 1m, 3m, 6m, ytd, 1y, 3y or 5y; default 1d",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_sectors",
+      "description": "Each GICS sector's move over one range. Returns every sector with its stock count, how many stocks rose (up) and fell (down) and the equal-weight average change in percent (avgPct), best first. Name a sector, spelled as in the answer and in any case, to also get its stocks with their moves, best first (limit, default 100, at most 200); when more follow, stocksLeft says how many and nextOffset is the offset to read them with. changePct is in percent, so -1.5 means -1.5%. Without sector, stocks is empty. An unknown sector answers an error that lists the sector names.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "how many of the named sector's stocks to return, 1 to 200, default 100",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "offset": {
+            "description": "how many of the named sector's stocks to skip, 0 or more, default 0; pass nextOffset from the last answer to read the next page",
+            "type": "integer"
+          },
+          "range": {
+            "description": "the span of the move: 1d (the last session), 1w, 2w, 1m, 3m, 6m, ytd, 1y, 3y or 5y; default 1d",
+            "type": "string"
+          },
+          "sector": {
+            "description": "a sector name from this tool's answer, in any case, such as Information Technology; leave it out to get only the sector rows",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_price_chart",
+      "description": "Shows one ticker's price history as a chart, drawn as the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts: daily candles with the previous close and the gamma levels (call resistance, HVL, put support) as lines. It is the answer to a question about one ticker's price, its price history, how it moved or its performance over a period (for example \"what about prices for the last 6 months\", \"how has AAPL moved\", \"show me NVDA\"), and to a request to see, chart or graph it, whether or not the word chart is used; it replaces a table of closes. Ranges: 6m (default), 1m, 3m, ytd and 1y, all of daily bars. Returns the first and last close of the range, the change in percent, the range's high and low with their dates, the three gamma levels with the session they are of (gammaDate, which can be before the last close) and the link to the ticker's page. get_ticker_levels has the quote and signals. Prices are dollars.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "6m (default), 1m, 3m, ytd or 1y",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

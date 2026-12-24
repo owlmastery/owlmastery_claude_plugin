@@ -1,0 +1,72 @@
+{
+  "tools": [
+    {
+      "name": "compare_volatility",
+      "description": "Compares the implied volatility of 1 to 10 tickers (symbols), or of every ticker of one of the caller's lists (watchlist), on the latest session, one row each. It answers which of several tickers has the larger expected move, the more expensive options against its own past or the higher IV rank. Returns for each the implied volatility over the next 5 and 21 sessions and at 30 days, the 25-delta put and call, the implied 68% move, up or down, over 1, 5, 10 and 21 sessions in percent of the close (move1Pct to move21Pct: half the range), where the 21-session implied volatility ranks against at most the ticker's last 92 sessions, not 52 weeks (percentile, ivRank) and the volatility of the past 21 sessions. Volatilities are yearly fractions, so 0.25 is 25%; fields named Pct are percents. Rows keep the order asked, or the list's. To rank the whole market use screen_volatility. For one ticker's price ranges, term structure and history use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbols": {
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\",\"SPX\"]; leave it out with watchlist",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "watchlist": {
+            "description": "one of the caller's lists in place of symbols, by the id or name list_watchlists returns: every ticker of it, up to 100; id:4 always means the id 4",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_volatility",
+      "description": "The options market's implied volatility of one ticker on its latest session. Returns the implied volatility for the next 5 and 21 sessions (h5, h21), at 7, 30, 60 and 91 days (iv7 to iv91), the 25-delta put and call, the term structure per expiry, the implied 68% and 95% price ranges 1, 5, 10 and 21 sessions ahead (prices in dollars, anchored on the anchor close), and rank, which places the 21-session implied volatility against at most the last 92 sessions, not 52 weeks, as a percentile and as an IV rank (ivRank) and counts how often past 68% ranges held (insidePct) and how often and how far the close ended above or below them. Every volatility is a yearly fraction, so 0.25 means 25%. Any field can be null when the options chain lacked the data; implied is null when it had no usable surface. history (up to 92) adds the latest sessions' 21-session implied volatility beside the realized volatility and the move (ret21, a fraction: 0.05 is 5% up) of the 21 sessions that followed, which shows whether volatility is rising and whether the options market overstated or understated the moves. It is market-implied only, with no model forecast. For the price and the gamma levels use get_ticker_levels.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "description": "how many of the latest sessions of daily implied and realized volatility to return, 0 to 92, default 0",
+            "type": "integer"
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, sector, daily stats, performance per range (1w to 5y), four technical signals and the gamma levels, with those of the valued day before (gamma.prior). It answers \"how is AAPL doing\", compares a few tickers, and takes the symbols of a watchlist or of the movers, up to 10 per call. Prices are dollars, volume is shares, and changePct and performance pct are percents (-1.5 is -1.5%). Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are in dollars: the strikes callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently) and gammaWall, the prices oneDayMin and oneDayMax (the 1-day range at the 30-day implied volatility), and topStrikes, up to ten strikes in rank order, ranked by the size of net gamma exposure times net delta exposure, with five strikes inside the 1-day range first. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative; it is null when the session has levels but no strike data, which does not mean 0. gamma.regime is positive when the close is above the HVL, negative when it is below and at when they are equal; it says where the close sits, not the sign of gamma.total. gamma.distances are how far each level is from the close in percent, positive above the close. gamma.date can be a session before the quote's, and gamma.stale is then true. gamma is null without gamma data. A symbol the data lacks is in notFound, not an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbols": {
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

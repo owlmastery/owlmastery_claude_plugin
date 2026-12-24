@@ -1,6 +1,6 @@
 # Owl Mastery for Claude Code
 
-A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data, and lets it change your watchlists if you allow that. The plugin adds eight skills that teach Claude how to use it.
+A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, and lets it change your watchlists if you allow that. ETFs are not covered. The plugin adds eight skills that teach Claude how to use it.
 
 **Status.** The server answers at `https://owlmastery.com/mcp` and signs you in with your Owl Mastery account through OAuth. To test against a local API, see [Test against localhost](#test-against-localhost).
 
@@ -29,11 +29,11 @@ You see and disconnect your connections in Owl Mastery under **Profile**, **Conn
 
 - **MCP server `owlmastery`**, streamable HTTP at `https://owlmastery.com/mcp`. The server answers 401 until you sign in, and Claude Code then runs the OAuth flow. The plugin holds no credential.
 - **Skill `levels`** (`/owlmastery:levels NVDA`). Reads a ticker's call resistance, put support, HVL, gamma wall, net gamma, 1-day range and implied volatility against its close, compares the levels or the implied moves of up to 10 tickers in one table, and shows a ticker's price, gamma, volatility, odds or gamma history as a chart. The odds are of touching a price by a session, or of that session closing above, below or between prices, and the answer says which. Claude also loads it on its own when you ask about those levels.
-- **Skill `greeks`** (`/owlmastery:greeks SPX`). Reads the exposures beyond gamma for one to three tickers, delta, vanna, charm, speed, zomma and color exposure, with the change from the prior session and over the last 20 to 250 sessions, gamma, vanna and charm also by strike and expiry on the latest or a past session, with the strikes where each is largest, and the Greeks of single option contracts by expiration and strike, or one Greek across the expirations. It says each number's unit and what its sign means. A number the database does not hold is reported as missing, never as zero.
+- **Skill `greeks`** (`/owlmastery:greeks SPX`). Reads the exposures beyond gamma for one to three tickers, delta, vanna, charm, speed, zomma and color exposure, with the change from the prior session and over the last 20 to 250 sessions, gamma, vanna and charm also by strike and expiry on the latest or a past session, with the strikes where each is largest, and the price, implied volatility, open interest and Greeks of single option contracts by expiration and strike, or one Greek across the expirations. With a server that has them, also a ticker's open interest by strike, its put/call ratio, max pain by expiration, and a chart of its gamma, vanna or charm exposure. It says each number's unit and what its sign means. A number the database does not hold is reported as missing, never as zero.
 - **Skill `market`** (`/owlmastery:market 1w`). Summarizes breadth, indexes, movers, sectors and your watchlists, and screens a watchlist for the names that meet a condition, such as below their HVL or oversold.
-- **Skill `screen`** (`/owlmastery:screen negative-gamma Energy`). Lists the stocks on one, two or three of the daily screens at once, such as negative gamma, near put support, RSI oversold or the most volatile, in the market or one sector, and counts how many stocks closed above or below their levels.
+- **Skill `screen`** (`/owlmastery:screen negative-gamma Energy`). Lists the stocks on one, two or three of the daily screens at once, such as negative gamma, near put support, RSI oversold or the most volatile, in the market or one sector, and counts how many stocks closed above or below their levels. With a server that has them, also the highest IV rank, the largest implied moves, the stocks that crossed their HVL or had a level move since the session before, and how the share below the HVL changed over time.
 - **Skill `brief`** (`/owlmastery:brief Semis`). One brief of the last session: the market and the indexes, how much of the market closed below its HVL, the leading and lagging sectors, and where your watchlists' tickers closed against their levels. Name one or more lists, or say all of them. With several lists and none named, it asks which ones you mean, giving each list's name and ticker count. It briefs up to 50 tickers, and summarizes each list when there are more than 15.
-- **Skill `lists`** (`/owlmastery:lists add TSM to Semis`). Creates or renames a watchlist, or adds or removes tickers. It previews each change, and saves it only after you confirm. It works when you ticked the box that lets it change your lists as you connected.
+- **Skill `lists`** (`/owlmastery:lists add AMD to Semis`). Creates or renames a watchlist, or adds or removes tickers. It previews each change, and saves it only after you confirm. Deleting a list and changing the order of lists are done on owlmastery.com, and the skill links the page. It works when you ticked the box that lets it change your lists as you connected.
 - **Skill `learn`** (`/owlmastery:learn vanna AAPL`). Explains a term in Owl Mastery's own words, shows it on one real ticker and links its Learn guide. Asked for a lesson or a quiz, it also writes three questions with their answers. It answers the question that the **Explain this** button on a chart card sends to the chat. The definitions ship with the plugin, so an explanation works before you connect.
 - **Skill `start`** (`/owlmastery:start`). A short tour after you install: it checks the sign-in, says what the data is, asks whether you are new to this, invest in stocks or trade options, and shows one example and three questions to try.
 
@@ -41,7 +41,7 @@ Every skill follows the settings you save under **Answers in AI apps** on your O
 
 Two tools change watchlists, `change_watchlist` (a preview) and `apply_watchlist_change` (the save), and exist only on a connection you allowed that for. Claude Code asks before `apply_watchlist_change`, because no skill lists it in `allowed-tools`: keep it so, and do not choose "always allow" for it.
 
-The server has twenty-one read-only tools for Claude: `get_preferences`, `search_tickers`, `get_ticker_levels`, `get_gamma_exposure`, `get_gamma_history`, `get_greek_exposure`, `get_greek_history`, `get_contract_greeks`, `get_greek_term`, `get_volatility`, `compare_volatility`, `get_market_overview`, `get_sectors`, `list_watchlists`, `screen_tickers`, `get_market_gamma`, `show_price_chart`, `show_gamma_chart`, `show_volatility_chart`, `show_probability` and `show_gex_explorer`. The five `show_` tools return a short summary with the key numbers and a link to the page on owlmastery.com, and apps that support MCP Apps draw a chart or an explorer from it. One more tool, `get_gex_history`, serves the GEX explorer card, and the model does not see it. The server describes their inputs itself, so the skills name the tools and leave the schemas out. A plugin update can arrive before the server's: each skill says what to do when a tool, an input or a field it names is not there yet, and [docs/server-changes.md](docs/server-changes.md) lists them, with the date the server got them. Each skill's `allowed-tools` line lets Claude Code call the tools the skill uses without a prompt. A plugin's MCP tool is named `mcp__plugin_<plugin>_<server>__<tool>`, so `get_ticker_levels` of the `owlmastery` server in the `owlmastery` plugin is `mcp__plugin_owlmastery_owlmastery__get_ticker_levels`.
+The server has twenty-one read-only tools for Claude: `get_preferences`, `search_tickers`, `get_ticker_levels`, `get_gamma_exposure`, `get_gamma_history`, `get_greek_exposure`, `get_greek_history`, `get_contract_greeks`, `get_greek_term`, `get_volatility`, `compare_volatility`, `get_market_overview`, `get_sectors`, `list_watchlists`, `screen_tickers`, `get_market_gamma`, `show_price_chart`, `show_gamma_chart`, `show_volatility_chart`, `show_probability` and `show_gex_explorer`. A newer server adds four: `screen_volatility`, `get_market_gamma_history`, `get_open_interest` and `show_greeks`. The `show_` tools return a short summary with the key numbers and a link to the page on owlmastery.com, and apps that support MCP Apps draw a chart or an explorer from it. One more tool, `get_gex_history`, serves the GEX explorer card, and the model does not see it. The server describes their inputs itself, so the skills name the tools and leave the schemas out. A plugin update can arrive before the server's: each skill says what to do when a tool, an input or a field it names is not there yet, and [docs/server-changes.md](docs/server-changes.md) lists them, with the date the server got them. Each skill's `allowed-tools` line lets Claude Code call the tools the skill uses without a prompt. A plugin's MCP tool is named `mcp__plugin_<plugin>_<server>__<tool>`, so `get_ticker_levels` of the `owlmastery` server in the `owlmastery` plugin is `mcp__plugin_owlmastery_owlmastery__get_ticker_levels`.
 
 ## Test against localhost
 
@@ -79,19 +79,18 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The eight skills add about 2,100 tokens to every session. A skill's body loads only when it fires: about 4,400 tokens for `levels`, 3,600 for `greeks`, 2,400 for `market`, 2,500 for `screen`, 2,400 for `brief`, 1,900 for `learn`, 1,500 for `lists` and 1,500 for `start`. These are the command's projected figures.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The eight skills add about 2,200 tokens to every session. A skill's body loads only when it fires: about 5,300 tokens for `levels`, 4,700 for `greeks`, 3,200 for `market`, 3,400 for `screen`, 2,500 for `brief`, 2,400 for `learn`, 1,400 for `lists` and 1,500 for `start`. These are the command's projected figures.
 
-The suite in `plugins/owlmastery/evals/` has two kinds of case.
+The suite in `evals/` has two kinds of case. It is outside the plugin folder, so the installed plugin does not hold it.
 
 - **Trigger cases** (tag `skills`) check that the right skill fires and that no other Owl Mastery skill does. They need no server, because the cases stop at the skill call.
-- **Behaviour cases** (folders `behave-*`) answer from mocked tools in `evals/mocks/` and check the answer itself: no numbers when signed out or when a call fails, `search_tickers` for a misspelled ticker, both dates when they differ, no trade advice, the right odds inputs, a complete brief, each Greek with its unit and sign, no Greek the server does not hold, no answer for another contract, date or period than the one asked, IV rank apart from IV percentile, the odds of a touch apart from those of a close, a watchlist screened in one call and by its id, a cut list named as cut, the next page of a sector, no trailing week as the week to date, and the pricing link when Pro is not active. Five of them (`behave-market-old-server`, `behave-compare-old-server`, `behave-range-held-old-server`, `behave-screen-two-truncated` and `behave-greeks-server-not-updated`) run against an older server, which refuses a new input or lacks a new tool. The mocks of the other cases take their tool list from the server's own `tools/list`.
+- **Behaviour cases** (folders `behave-*`) answer from mocked tools in each case's `mocks/` folder and check the answer itself: no numbers when signed out or when a call fails, `search_tickers` for a misspelled ticker, both dates when they differ, no trade advice, the right odds inputs, a complete brief, each Greek with its unit and sign, no Greek the server does not hold, no answer for another contract, date or period than the one asked, IV rank apart from IV percentile, the odds of a touch apart from those of a close, a watchlist screened in one call and by its id, a cut list named as cut, the next page of a sector, no trailing week as the week to date, and the pricing link when Pro is not active. The cases whose name ends in `-old-server`, `behave-screen-two-truncated`, `behave-greeks-server-not-updated`, `behave-week-stock`, `behave-week-stock-next-page` and `behave-week-index` run against an older server, which refuses a new input or lacks a new tool or field. The `-old-server` cases for what 0.12.0 added have the whole tool list of the server without it. The mocks of the other cases take their tool list from the server's own `tools/list`.
 
-Both run a model. Run the trigger cases on a small model and the behaviour cases on the model your users run:
+Both run a model. Run the trigger cases on a small model and the behaviour cases on the model your users run. `scripts/run-evals.sh` copies the plugin and the cases to a scratch folder, because `claude plugin eval` reads cases only from below the plugin, and passes its options on:
 
 ```bash
-cd plugins/owlmastery
-claude plugin eval . --ablation none --tag skills --model haiku --no-publish -j 6
-claude plugin eval . --ablation none --case 'behave-*' --runs 1 --no-publish -j 4
+scripts/run-evals.sh --tag skills --model haiku -j 6
+scripts/run-evals.sh --case 'behave-*' --runs 1 -j 4
 ```
 
 Results go to `evals/results/`, which git ignores.
@@ -106,7 +105,7 @@ Results go to `evals/results/`, which git ignores.
 
 | Client | Works now | Notes |
 | --- | --- | --- |
-| Claude Code | Yes | OAuth sign-in in the browser. Shows no chart: the `show_` tools answer with the numbers and a link to the ticker's page. |
+| Claude Code | Yes | OAuth sign-in in the browser. In a terminal no chart is drawn: the answer has the numbers and the link. |
 | Claude.ai, Claude Desktop and Cowork | Expected, not yet confirmed | Draw the chart card from the `show_` tools. Add the plugin under **Customize**, **Plugins**, then select **Connect** on its **Connectors** tab and sign in. In a Team or Enterprise organization, Connect stays greyed out until an owner adds a custom connector with the URL `https://owlmastery.com/mcp` under **Organization settings**, **Connectors**. Needs Owl Mastery to let server-to-server traffic through Cloudflare. A directory listing is pending. |
 | ChatGPT and Codex | See the Codex plugin repository | ChatGPT draws the chart card. Codex shows the numbers and the link. |
 
@@ -121,8 +120,11 @@ The skills in `plugins/owlmastery/skills/` also ship in the Codex plugin reposit
 ```text
 .claude-plugin/marketplace.json     the marketplace, named owlmastery
 LICENSE                             proprietary, all rights reserved
+CHANGELOG.md                        what each version changed
 docs/server-changes.md              server changes the skills wait for, and proposed ones
+evals/                              trigger and behaviour cases for claude plugin eval, and their mocks
 scripts/check-sync.sh               checks the skills against the Codex repository
+scripts/run-evals.sh                runs the cases in evals/ against the plugin
 plugins/owlmastery/
   .claude-plugin/plugin.json        the plugin manifest
   .mcp.json                         the MCP server URL
@@ -137,7 +139,6 @@ plugins/owlmastery/
   skills/lists/                     SKILL.md and references/connect.md
   skills/learn/                     SKILL.md, references/terms.md (generated) and references/connect.md
   skills/start/                     SKILL.md and references/connect.md
-  evals/                            trigger and behaviour cases for claude plugin eval, and their mocks
 ```
 
 The data is educational information, not investment advice. The plugin is proprietary; see `LICENSE`.

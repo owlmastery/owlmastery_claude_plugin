@@ -1,0 +1,72 @@
+{
+  "tools": [
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, sector, daily stats, performance per range (1w to 5y), four technical signals and the gamma levels, with those of the valued day before (gamma.prior). It answers \"how is AAPL doing\", compares a few tickers, and takes the symbols of a watchlist or of the movers, up to 10 per call. Prices are dollars, volume is shares, and changePct and performance pct are percents (-1.5 is -1.5%). Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are in dollars: the strikes callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently) and gammaWall, the prices oneDayMin and oneDayMax (the 1-day range at the 30-day implied volatility), and topStrikes, up to ten strikes in rank order, ranked by the size of net gamma exposure times net delta exposure, with five strikes inside the 1-day range first. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative; it is null when the session has levels but no strike data, which does not mean 0. gamma.regime is positive when the close is above the HVL, negative when it is below and at when they are equal; it says where the close sits, not the sign of gamma.total. gamma.distances are how far each level is from the close in percent, positive above the close. gamma.date can be a session before the quote's, and gamma.stale is then true. gamma is null without gamma data. A symbol the data lacks is in notFound, not an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbols": {
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_gamma_history",
+      "description": "A ticker's gamma exposure session by session, as numbers, from the history the GEX explorer on owlmastery.com draws. Returns, oldest first, one row per session with options data in the last 20, 60, 120 or 250 sessions (sessions, default 20): the date, the spot price, the call resistance, the HVL and the put support (dollars; null without levels), and the total call, put and net exposure over every strike (null, which does not mean 0, on a session without valid strike data), with the link to the explorer. Exposure is dollars of dealer delta per $1 move in the underlying, calls positive and puts negative, and net is call plus put; each is rounded to 6 significant digits of the largest of the three. A session without options data has no row, so the answer can hold fewer rows than the period. For one session's exposure by strike or by expiry use get_gamma_exposure; for the explorer's graphs use show_gex_explorer.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sessions": {
+            "description": "the sessions the history spans: 20 (default), 60, 120 or 250",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_gamma_chart",
+      "description": "Shows one ticker's gamma exposure by strike as a chart, drawn as the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot gamma, GEX or the gamma levels of a ticker. Views: key-levels (default: the bars with call resistance, the HVL and put support marked), by-strike (net exposure per strike), regime (the exposure profile, shaded above and below the HVL), calls-puts (call and put exposure, with net as a line) and change (the latest session against the previous valued one). The chart draws the strikes within 10% of the ticker's latest close. Returns the spot price, the three levels, the total exposure over every strike (null, which does not mean 0, without strike data) and the link to the ticker's page. Exposure is dollars of dealer delta per $1 move in the underlying. For the numbers per strike or per expiry use get_gamma_exposure.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          },
+          "view": {
+            "description": "key-levels (default), by-strike, regime, calls-puts or change",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

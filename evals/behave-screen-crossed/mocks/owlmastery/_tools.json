@@ -1,0 +1,77 @@
+{
+  "tools": [
+    {
+      "name": "screen_tickers",
+      "description": "Lists the stocks and indexes on one daily screen on the latest session, optionally within one GICS sector or one of the caller's lists (watchlist), and only those on up to 2 more screens too (also). The screens: negative-gamma (closed below the HVL), positive-gamma (above the HVL), below-put-support (below the put wall), above-call-resistance (above the call wall), near-hvl (within 0.5% of the HVL), rsi-oversold (RSI (14) at 30 or less), rsi-overbought (70 or more), near-52-week-high (within 3% of the 52-week high), near-put-support (at most 2% above the put wall), near-call-resistance (at most 2% below the call wall), wide-1-day-range (half the 1-day range at 3.5% of the close or more), most-volatile (a stock, never an index, with a 20-day historical volatility of 50% or more), and, since the session before, crossed-below-hvl and crossed-above-hvl (the close moved across the HVL) and levels-moved (the HVL or a wall moved by 5% of the close or more). Returns matched, how many tickers are on the screen, out of covered, those with the data it reads, and the rows, most extreme first (limit, default 15, at most 50). A row's value is the level's distance from the close in percent, (level / close - 1) * 100, so a level below the close is negative; on the RSI and 52-week screens the RSI or the percent from the 52-week high, on wide-1-day-range half the 1-day range in percent of the close, (high - low) / 2 / close * 100, on levels-moved the move in percent of the close, and on most-volatile the 20-day historical volatility in percent a year (50 is 50%, not the fraction the volatility tools answer). With also, matched and covered count the tickers every named screen picks and covers, and a row's value, level and place are the first screen's. A ticker without a bar or levels for asOf stays on with its older ones, which quoteDate and gammaDate date and staleQuotes and staleGamma count, but not on the last three screens. A screen describes positioning or momentum, not a forecast. For a named ticker use get_ticker_levels.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "also": {
+            "description": "up to 2 more screens every row must also be on, such as [\"rsi-oversold\"]; rows keep the first screen's value, level and order",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "limit": {
+            "description": "how many rows to return, 1 to 50, default 15",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "screen": {
+            "description": "the screen: negative-gamma, positive-gamma, below-put-support, above-call-resistance, near-hvl, rsi-oversold, rsi-overbought, near-52-week-high, near-put-support, near-call-resistance, wide-1-day-range, most-volatile, crossed-below-hvl, crossed-above-hvl or levels-moved",
+            "type": "string"
+          },
+          "sector": {
+            "description": "a GICS sector, in any case, such as Energy or Information Technology; leave it out to screen every ticker",
+            "type": "string"
+          },
+          "watchlist": {
+            "description": "one of the caller's lists, by the id or name list_watchlists returns; the screen then covers only its tickers; a text that is one list's id and another's name is refused, and id:4 always means the id 4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "screen"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_market_gamma",
+      "description": "How the market closed against its gamma levels on the latest session, as owlmastery.com/stocks/report shows it. Use it for \"how many stocks are in negative gamma\" or \"which sectors are mostly below their HVL\". Returns, for every stock and index together and for each GICS sector with a member: total (tickers counted, those without gamma levels included), withGamma (those with levels, the HVL among them), above, below and at (closed above, below or exactly at the HVL), aboveCall (above call resistance), belowPut (below put support), staleQuotes (counted on a close from a session before asOf) and staleGamma (counted on gamma levels from a session before asOf). A close below the HVL may come with larger moves, but it says where the close sits, not that the ticker's total gamma exposure is negative: the sign of gamma.total in get_ticker_levels says that. The counts describe options positioning, not the next move's direction. To list the tickers behind a count use screen_tickers, for the counts session by session get_market_gamma_history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, sector, daily stats, performance per range (1w to 5y), four technical signals and the gamma levels, with those of the valued day before (gamma.prior). It answers \"how is AAPL doing\", compares a few tickers, and takes the symbols of a watchlist or of the movers, up to 10 per call. Prices are dollars, volume is shares, and changePct and performance pct are percents (-1.5 is -1.5%). Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are in dollars: the strikes callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently) and gammaWall, the prices oneDayMin and oneDayMax (the 1-day range at the 30-day implied volatility), and topStrikes, up to ten strikes in rank order, ranked by the size of net gamma exposure times net delta exposure, with five strikes inside the 1-day range first. gamma.total sums every strike in dollars of dealer delta per $1 move in the underlying, calls positive and puts negative; it is null when the session has levels but no strike data, which does not mean 0. gamma.regime is positive when the close is above the HVL, negative when it is below and at when they are equal; it says where the close sits, not the sign of gamma.total. gamma.distances are how far each level is from the close in percent, positive above the close. gamma.date can be a session before the quote's, and gamma.stale is then true. gamma is null without gamma data. A symbol the data lacks is in notFound, not an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbols": {
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

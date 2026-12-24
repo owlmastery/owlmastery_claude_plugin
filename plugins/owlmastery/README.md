@@ -1,6 +1,6 @@
 # Owl Mastery
 
-Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, in Claude. The plugin connects Claude to the Owl Mastery MCP server and adds eight skills that teach Claude to use it.
+Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, in Claude. ETFs are not covered. The plugin connects Claude to the Owl Mastery MCP server and adds eight skills that teach Claude to use it.
 
 You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
 
@@ -8,13 +8,14 @@ You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI
 
 - "Where is NVDA against its call resistance and put support? Is it in positive gamma?"
 - "What does the options market imply for TSLA over the next month?"
-- "What are the odds AAPL closes above 250 three weeks from now?" or "Will it hit 250 before then?"
+- "What are the odds AAPL closes 5% higher three weeks from now?" or "Will it touch that price before then?"
 - "Compare the gamma regime of AAPL, MSFT and NVDA."
 - "Which has the larger implied move next week, NVDA or AMD?"
 - "What is NVDA's IV rank?"
 - "What is SPX's vanna exposure, and what would dealers trade if volatility falls?"
 - "Which strikes hold the most gamma in SPX?"
 - "What are the theta and vega of NVDA's at-the-money options next month?" or "How does its vega change by expiry?"
+- "What is the implied volatility and open interest of the NVDA January 200 calls?"
 - "Which stocks closed below their put wall today?" or "Any oversold names in Energy?"
 - "Which stocks are just above their put wall?"
 - "How did the market and the sectors do this week?"
@@ -28,15 +29,17 @@ You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI
 | Skill | What it does |
 | --- | --- |
 | `levels` | One ticker or up to 10: levels, regime, 1-day range, implied volatility, IV rank, the odds of touching a price or of a close above, below or between prices, gamma history, with charts in apps that draw them. |
-| `greeks` | One to three tickers: vanna, charm, delta, speed, zomma and color exposure with their change and over past sessions, gamma, vanna and charm also by strike and expiry, and the Greeks of single option contracts, or one Greek by expiry. |
+| `greeks` | One to three tickers: vanna, charm, delta, speed, zomma and color exposure with their change and over past sessions, gamma, vanna and charm also by strike and expiry, and the price, implied volatility, open interest and Greeks of single option contracts, or one Greek by expiry. |
 | `market` | Breadth, indexes, movers, sectors and your own watchlists, with their tickers' levels or the ones that meet a condition. |
 | `screen` | The stocks on a daily screen, such as negative gamma, near put support, RSI oversold or the most volatile, or on two or three of them at once, and how much of the market is in negative gamma. |
 | `brief` | One brief of the last session: the market, its gamma, the sectors and your watchlists. If you have several lists, it asks which ones to cover. |
-| `lists` | Creates or renames a watchlist, or adds or removes tickers. It previews each change and saves it only after you confirm, on a connection you allowed that for. |
+| `lists` | Creates or renames a watchlist, or adds or removes tickers. It previews each change and saves it only after you confirm, on a connection you allowed that for. To delete or reorder a list, it links the page that does. |
 | `learn` | Explains a term in Owl Mastery's own words, with a real ticker as the example and a link to its guide, or teaches it with three questions. |
 | `start` | A short tour for a new user: checks the sign-in, says what the data is, and shows one example and three questions to try. |
 
 Every skill follows the settings you save under **Answers in AI apps** on your Owl Mastery profile page: a default list, short or full answers, and plain or expert words. What you ask in the chat comes first, and the plugin only reads them.
+
+In a terminal no chart is drawn: the answer has the numbers and the link. Some questions need a server version that can arrive after this plugin, such as max pain, the highest IV rank or which stocks crossed their HVL. The skills say so when it is not there yet.
 
 Every figure comes from one daily snapshot, computed after the US close, and every answer links to the matching page on owlmastery.com. The data is educational information, not investment advice.
 
