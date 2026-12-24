@@ -1,8 +1,8 @@
 # Owl Mastery
 
-Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, in Claude. The plugin connects Claude to the Owl Mastery MCP server and adds five skills that teach Claude to read the data.
+Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and indexes, in Claude. The plugin connects Claude to the Owl Mastery MCP server and adds six skills that teach Claude to use it.
 
-You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists and cannot change anything.
+You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
 
 ## Ask things like
 
@@ -30,6 +30,7 @@ You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI
 | `market` | Breadth, indexes, movers, sectors and your own watchlists, with their tickers' levels or the ones that meet a condition. |
 | `screen` | The stocks on a daily screen, such as negative gamma, near put support, RSI oversold or the most volatile, or on two or three of them at once, and how much of the market is in negative gamma. |
 | `brief` | One brief of the last session: the market, its gamma, the sectors and your watchlists. If you have several lists, it asks which ones to cover. |
+| `lists` | Creates or renames a watchlist, or adds or removes tickers. It previews each change and saves it only after you confirm, on a connection you allowed that for. |
 
 Every figure comes from one daily snapshot, computed after the US close, and every answer links to the matching page on owlmastery.com. The data is educational information, not investment advice.
 

@@ -4,9 +4,9 @@ These changes are for the Owl Mastery MCP server in `trader-app/backend/internal
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So each skill has one section, "When the server is older than this skill", which says what to do without each new thing. Add a new thing to a skill only together with its line there, and name nothing in a skill that is not built. Remove a line once the server that has the new thing has been deployed for a while.
 
-## Built, not deployed yet
+## Built and deployed
 
-The skills use all of these. They reach users once the server that has them is merged and deployed.
+The skills use all of these. The server has had every one of them since 2026-12-24.
 
 **Option Greeks (plugin 0.8.0).** On a server without these tools, the `greeks` skill says that the server does not serve Greeks yet, and answers what the other tools cover.
 
@@ -14,6 +14,8 @@ The skills use all of these. They reach users once the server that has them is m
 - `get_greek_history`: the seven totals session by session, over 20, 60 or 120 sessions. With `exposure` it reads one of them alone, over up to 250 sessions, with the call and put sums of gamma, vanna and charm exposure.
 - `get_contract_greeks`: the Greeks of single option contracts, for up to 3 expirations.
 - `get_greek_term`: one contract Greek at the money and at 25 delta, over up to 40 expirations.
+
+**Changing watchlists (plugin 0.9.0).** `change_watchlist` previews one change and saves nothing, and `apply_watchlist_change` saves it once the user confirmed it. Both exist only on a connection whose user ticked the box that lets it change their lists. On any other, or an older server, the `lists` skill says that the connection only reads.
 
 **A watchlist in one call.** `screen_tickers` takes `watchlist`, a list's id or name, and names the tickers it could not check in `notCovered`. `list_watchlists` takes `watchlist` too, and refuses to answer more than 300 tickers at once: the error names each list with its ticker count. A text that is one list's id and another's name is refused, and `id:4` always means the id 4, so the skills pass an id in that form.
 
@@ -75,4 +77,4 @@ The Greeks explorer on owlmastery.com draws these, and the tools leave them out:
 
 - **Earnings dates.** The backend has no earnings data, so this needs a new data source first. When there is one, add the next earnings date to `get_volatility` and `get_ticker_levels`. "Implied move into earnings" is a common question.
 - **Options flow, intraday data and news.** Owl Mastery's data is one end-of-day snapshot of open interest. The skills say so instead.
-- **Alerts.** The connection is read-only. A scheduled run of the `brief` skill in the client stands in for them.
+- **Alerts.** The connection can change lists, not alerts. A scheduled run of the `brief` skill in the client stands in for them.

@@ -1,6 +1,6 @@
 # Owl Mastery for Claude Code
 
-A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read-only access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data. The plugin adds five skills that teach Claude how to read that data.
+A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data, and lets it change your watchlists if you allow that. The plugin adds six skills that teach Claude how to use it.
 
 **Status.** The server answers at `https://owlmastery.com/mcp` and signs you in with your Owl Mastery account through OAuth. To test against a local API, see [Test against localhost](#test-against-localhost).
 
@@ -33,8 +33,11 @@ You see and disconnect your connections in Owl Mastery under **Profile**, **Conn
 - **Skill `market`** (`/owlmastery:market 1w`). Summarizes breadth, indexes, movers, sectors and your watchlists, and screens a watchlist for the names that meet a condition, such as below their HVL or oversold.
 - **Skill `screen`** (`/owlmastery:screen negative-gamma Energy`). Lists the stocks on one, two or three of the daily screens at once, such as negative gamma, near put support, RSI oversold or the most volatile, in the market or one sector, and counts how many stocks closed above or below their levels.
 - **Skill `brief`** (`/owlmastery:brief Semis`). One brief of the last session: the market and the indexes, how much of the market closed below its HVL, the leading and lagging sectors, and where your watchlists' tickers closed against their levels. Name one or more lists, or say all of them. With several lists and none named, it asks which ones you mean, giving each list's name and ticker count. It briefs up to 50 tickers, and summarizes each list when there are more than 15.
+- **Skill `lists`** (`/owlmastery:lists add TSM to Semis`). Creates or renames a watchlist, or adds or removes tickers. It previews each change, and saves it only after you confirm. It works when you ticked the box that lets it change your lists as you connected.
 
-The server has twenty read-only tools for Claude: `search_tickers`, `get_ticker_levels`, `get_gamma_exposure`, `get_gamma_history`, `get_greek_exposure`, `get_greek_history`, `get_contract_greeks`, `get_greek_term`, `get_volatility`, `compare_volatility`, `get_market_overview`, `get_sectors`, `list_watchlists`, `screen_tickers`, `get_market_gamma`, `show_price_chart`, `show_gamma_chart`, `show_volatility_chart`, `show_probability` and `show_gex_explorer`. The five `show_` tools return a short summary with the key numbers and a link to the page on owlmastery.com, and apps that support MCP Apps draw a chart or an explorer from it. A twenty-first tool, `get_gex_history`, serves the GEX explorer card, and the model does not see it. The server describes their inputs itself, so the skills name the tools and leave the schemas out. A plugin update can arrive before the server's: each skill says what to do when a tool, an input or a field it names is not there yet, and [docs/server-changes.md](docs/server-changes.md) lists the ones that are not deployed yet. Each skill's `allowed-tools` line lets Claude Code call the tools the skill uses without a prompt. A plugin's MCP tool is named `mcp__plugin_<plugin>_<server>__<tool>`, so `get_ticker_levels` of the `owlmastery` server in the `owlmastery` plugin is `mcp__plugin_owlmastery_owlmastery__get_ticker_levels`.
+Two tools change watchlists, `change_watchlist` (a preview) and `apply_watchlist_change` (the save), and exist only on a connection you allowed that for. Claude Code asks before `apply_watchlist_change`, because no skill lists it in `allowed-tools`: keep it so, and do not choose "always allow" for it.
+
+The server has twenty read-only tools for Claude: `search_tickers`, `get_ticker_levels`, `get_gamma_exposure`, `get_gamma_history`, `get_greek_exposure`, `get_greek_history`, `get_contract_greeks`, `get_greek_term`, `get_volatility`, `compare_volatility`, `get_market_overview`, `get_sectors`, `list_watchlists`, `screen_tickers`, `get_market_gamma`, `show_price_chart`, `show_gamma_chart`, `show_volatility_chart`, `show_probability` and `show_gex_explorer`. The five `show_` tools return a short summary with the key numbers and a link to the page on owlmastery.com, and apps that support MCP Apps draw a chart or an explorer from it. A twenty-first tool, `get_gex_history`, serves the GEX explorer card, and the model does not see it. The server describes their inputs itself, so the skills name the tools and leave the schemas out. A plugin update can arrive before the server's: each skill says what to do when a tool, an input or a field it names is not there yet, and [docs/server-changes.md](docs/server-changes.md) lists them, with the date the server got them. Each skill's `allowed-tools` line lets Claude Code call the tools the skill uses without a prompt. A plugin's MCP tool is named `mcp__plugin_<plugin>_<server>__<tool>`, so `get_ticker_levels` of the `owlmastery` server in the `owlmastery` plugin is `mcp__plugin_owlmastery_owlmastery__get_ticker_levels`.
 
 ## Test against localhost
 
@@ -72,7 +75,7 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The five skills add about 1,380 tokens to every session. A skill's body loads only when it fires: about 4,200 tokens for `levels`, 3,300 for `greeks`, 2,000 for `market`, 2,400 for `screen` and 2,100 for `brief`. These are the command's projected figures.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The six skills add about 1,570 tokens to every session. A skill's body loads only when it fires: about 4,200 tokens for `levels`, 3,300 for `greeks`, 2,000 for `market`, 2,300 for `screen`, 2,100 for `brief` and 1,200 for `lists`. These are the command's projected figures.
 
 The suite in `plugins/owlmastery/evals/` has two kinds of case.
 
@@ -92,7 +95,7 @@ Results go to `evals/results/`, which git ignores.
 ## What the plugin leaves out
 
 - **No `userConfig` key prompt and no stored credential.** Sign-in is OAuth, so Claude Code holds the tokens and the plugin asks for nothing at install.
-- **No commands, agents or hooks.** A skill already runs as `/owlmastery:levels`, so a command adds nothing. The `brief` skill cannot run on a schedule by itself. The skills only read data, so no agent needs its own context. Claude Code already reports a failed connection and offers to sign in again.
+- **No commands, agents or hooks.** A skill already runs as `/owlmastery:levels`, so a command adds nothing. The `brief` skill cannot run on a schedule by itself. The skills read data, or change one list at a time, so no agent needs its own context. Claude Code already reports a failed connection and offers to sign in again.
 - **No MCPB bundle and no widget code.** The server is remote HTTP, so there is nothing local to bundle. The server serves the chart card itself, to apps that support MCP Apps.
 
 ## What works where
@@ -125,6 +128,7 @@ plugins/owlmastery/
   skills/market/                    SKILL.md and references/connect.md
   skills/screen/                    SKILL.md and references/connect.md
   skills/brief/                     SKILL.md and references/connect.md
+  skills/lists/                     SKILL.md and references/connect.md
   evals/                            trigger and behaviour cases for claude plugin eval, and their mocks
 ```
 
