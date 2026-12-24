@@ -1,0 +1,1 @@
+{"notes":[{"id":53,"text":"I mostly trade monthly SPX options","savedOn":"2026-12-24"},{"id":52,"text":"I hold 200 SHOP shares","savedOn":"2026-12-20"}],"message":"Updated: “I mostly trade weekly SPX options” is now “I mostly trade monthly SPX options”.","url":"https://owlmastery.com/profile"}

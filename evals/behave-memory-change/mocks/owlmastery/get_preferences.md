@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"on","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":52,"text":"I hold 200 SHOP shares","savedOn":"2026-12-20"},{"id":41,"text":"I mostly trade weekly SPX options","savedOn":"2026-12-20"}]}
