@@ -2,7 +2,7 @@
 
 This plugin connects Claude to the Owl Mastery MCP server: daily gamma levels, option Greeks, implied volatility and market data for US stocks and the indexes SPX, NDX, RUT and VIX, not ETFs. Nine skills teach Claude to use it.
 
-You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
+You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists, and saves your answer settings when you ask. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
 
 ## Ask things like
 

@@ -1,7 +1,7 @@
 ---
 name: screen
 description: "Use when the user wants a scan or screener, or asks which stocks, names or tickers in the market or a sector are in negative or positive gamma (short or long gamma, below or above their HVL), crossed their HVL or had a gamma level move since the day before, are near or below the put wall (put support), near or above the call wall (call resistance), oversold or overbought (RSI), near the 52-week high, the most volatile, with a wide expected 1-day range, the highest IV rank, the largest implied move or implied above realized volatility, or how many or what share of stocks are in negative gamma, now or over past sessions. Not for one named ticker (levels skill), price moves, breadth or the user's own watchlists, Favorites or portfolio, even to screen them (market skill), writing code, or recommending a trade. Reads Owl Mastery's daily data, even if the user does not name it."
-allowed-tools: mcp__plugin_owlmastery_owlmastery__get_preferences mcp__plugin_owlmastery_owlmastery__screen_tickers mcp__plugin_owlmastery_owlmastery__get_market_gamma mcp__plugin_owlmastery_owlmastery__get_ticker_levels mcp__plugin_owlmastery_owlmastery__screen_volatility mcp__plugin_owlmastery_owlmastery__get_market_gamma_history
+allowed-tools: mcp__plugin_owlmastery_owlmastery__get_preferences mcp__plugin_owlmastery_owlmastery__update_preferences mcp__plugin_owlmastery_owlmastery__screen_tickers mcp__plugin_owlmastery_owlmastery__get_market_gamma mcp__plugin_owlmastery_owlmastery__get_ticker_levels mcp__plugin_owlmastery_owlmastery__screen_volatility mcp__plugin_owlmastery_owlmastery__get_market_gamma_history
 argument-hint: "[screen] [sector]"
 ---
 
@@ -55,9 +55,9 @@ Call `get_preferences`, if available, once, beside your first call. The chat ove
 - **`answerLength`:** `short` gives the asked figures, one sentence on their meaning, date and link.
 - **`wording`:** `plain` explains each market term on first use in everyday words, briefly if short; `expert` explains none.
 - **`lookAhead`:** `sessions` of `implied-move` when no time is named: 5 or 21. For 10, use 21 and say so.
-- **`suggestions`:** only for `on`, and not after a short answer or a single figure, end with "Next, reply with a number:" and three short numbered questions these tools can answer, on this answer's tickers and numbers. No trades, and no question tool: it can hide the answer. A reply of only 1, 2 or 3 asks that question.
+- **`suggestions`:** only for `on`. Skip them after a short answer (by preference or request), a single figure, a question to the user or a failed call. Otherwise end with "Next, reply with a number:" and three short numbered questions these tools can answer, on this answer's tickers and numbers. The first time in a conversation, add (say "stop suggesting" to turn these off). No trades, and no question tool: it can hide the answer. A reply of only 1, 2 or 3 asks that question.
 
-No preference drops a date, a warning about old data, a unit, a link, a missing number you must name, the not-advice sentence, a question or a confirmation. When the user asks to change one, call `update_preferences` with only that and give its `message`; a reset needs a yes first. Without it, link https://owlmastery.com/profile.
+No preference drops a date, a warning about old data, a unit, a link, a missing number you must name, the not-advice sentence, a question or a confirmation. A request about one answer ("shorter", "no chart") is followed, not saved. For a lasting change ("stop suggesting", "always short"), call `update_preferences` with only that and give its `message`; a reset needs a yes first. Without it, link https://owlmastery.com/profile.
 
 ## When the server is older than this skill
 

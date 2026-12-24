@@ -1,7 +1,7 @@
 ---
 name: brief
 description: "Use when the user asks for a brief, briefing, rundown, wrap-up or catch-up of the day or the week, what to know before the open or after the close, the market and their watchlists or Favorites together in one answer, or how to get such a brief by itself on a schedule, such as every morning. Not for the market or a sector alone, or a market recap (market skill), one or a few named tickers (levels skill), stocks that match a screen (screen skill), writing code, or recommending a trade. Reads Owl Mastery's daily data, even if the user does not name it: indexes, market, sectors and watchlists against their gamma levels."
-allowed-tools: mcp__plugin_owlmastery_owlmastery__get_preferences mcp__plugin_owlmastery_owlmastery__get_market_overview mcp__plugin_owlmastery_owlmastery__get_sectors mcp__plugin_owlmastery_owlmastery__get_market_gamma mcp__plugin_owlmastery_owlmastery__list_watchlists mcp__plugin_owlmastery_owlmastery__get_ticker_levels mcp__plugin_owlmastery_owlmastery__screen_tickers mcp__plugin_owlmastery_owlmastery__show_market mcp__plugin_owlmastery_owlmastery__show_watchlist
+allowed-tools: mcp__plugin_owlmastery_owlmastery__get_preferences mcp__plugin_owlmastery_owlmastery__update_preferences mcp__plugin_owlmastery_owlmastery__get_market_overview mcp__plugin_owlmastery_owlmastery__get_sectors mcp__plugin_owlmastery_owlmastery__get_market_gamma mcp__plugin_owlmastery_owlmastery__list_watchlists mcp__plugin_owlmastery_owlmastery__get_ticker_levels mcp__plugin_owlmastery_owlmastery__screen_tickers mcp__plugin_owlmastery_owlmastery__show_market mcp__plugin_owlmastery_owlmastery__show_watchlist
 argument-hint: "[list name ...]"
 ---
 
@@ -66,7 +66,7 @@ Call `get_preferences`, if available, once, beside your first call. The chat ove
 - **`wording`:** `plain` explains each market term on first use in everyday words, briefly if short; `expert` explains none.
 - **`charts`:** for `off`, unless a chart is asked for, replace `show_market`, and `show_watchlist` for up to 50 tickers in all, as the next section says.
 
-No preference drops a date, a warning about old data, a unit, a link, a missing number you must name, the not-advice sentence, a question or a confirmation. When the user asks to change one, call `update_preferences` with only that and give its `message`; a reset needs a yes first. Without it, link https://owlmastery.com/profile.
+No preference drops a date, a warning about old data, a unit, a link, a missing number you must name, the not-advice sentence, a question or a confirmation. A request about one answer ("shorter", "no chart") is followed, not saved. For a lasting change ("stop suggesting", "always short"), call `update_preferences` with only that and give its `message`; a reset needs a yes first. Without it, link https://owlmastery.com/profile.
 
 ## When the server is older than this skill
 

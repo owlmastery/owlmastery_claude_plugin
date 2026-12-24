@@ -112,7 +112,7 @@ Results go to `evals/results/`, which git ignores.
 
 ## Keep the skills in sync
 
-The skills in `plugins/owlmastery/skills/` also ship in the Codex plugin repository. After you edit a skill in either repository, copy its `SKILL.md` body and its `references/` folder to the other repository unchanged. Each skill folder has its own copy of `references/connect.md`, the steps to connect each client, and every copy is the same file. The only difference allowed is in the frontmatter. The Claude Code copy has the `allowed-tools` and `argument-hint` lines, and the Codex copy leaves them out. The skill text has no client-specific wording, so the body needs no edits. Run `scripts/check-sync.sh` with the path of the Codex repository. It checks that every copy of `connect.md` is the same and that the two `skills/` folders differ only in the `allowed-tools` and `argument-hint` lines.
+The skills in `plugins/owlmastery/skills/` also ship in the Codex plugin repository. After you edit a skill in either repository, copy its `SKILL.md` body and its `references/` folder to the other repository unchanged. Each skill folder has its own copy of `references/connect.md`, the steps to connect each client, and every copy is the same file. The only differences allowed are the frontmatter lines `allowed-tools`, `argument-hint` and `disable-model-invocation`, which only the Claude Code copy has, and `config/agents/openai.yaml`, which only the Codex copy has and which does what `disable-model-invocation` does. The skill text has no client-specific wording, so the body needs no edits. Run `scripts/check-sync.sh` with the path of the Codex repository. It checks that every copy of `connect.md` is the same and that the two `skills/` folders differ only in those.
 
 `skills/learn/references/terms.md` is generated from the glossary and the Learn guides of owlmastery.com. Never edit it by hand. Pass the path of the Owl Mastery repository as the second argument, and the script also checks that the file matches the site.
 
@@ -140,7 +140,7 @@ plugins/owlmastery/
   skills/lists/                     SKILL.md and references/connect.md
   skills/learn/                     SKILL.md, references/terms.md (generated) and references/connect.md
   skills/start/                     SKILL.md and references/connect.md
-  skills/config/                    SKILL.md
+  skills/config/                    SKILL.md, opened only by /owlmastery:config
 ```
 
 The data is educational information, not investment advice. The plugin is proprietary; see `LICENSE`.

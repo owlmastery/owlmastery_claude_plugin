@@ -188,7 +188,7 @@
     },
     {
       "name": "update_preferences",
-      "description": "Saves how every connected AI app answers this user, for a user who asks for it: suggestions or follow-up questions off or on (\"stop suggesting\"), charts off or on, shorter, longer, simpler or expert answers, how far ahead odds and expected moves look, the default list, or everything back to default. A field left out keeps its value. Never changes market data or a list's tickers. Returns every saved preference and a message for the user.",
+      "description": "Saves a lasting change to how every connected AI app answers this user (\"stop suggesting\", \"always short answers\"): suggested next questions and charts on or off, short or full answers, plain or expert words, how far ahead odds and expected moves look, the default list, or everything back to default. It is not for a request about one answer (\"make that shorter\"). A field left out keeps its value. Never changes market data or a list's tickers. Returns every saved preference and a message for the user.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -240,6 +240,18 @@
           }
         },
         "type": "object"
+      }
+    },
+    {
+      "name": "get_preferences",
+      "description": "Returns the user's saved preferences for answers in AI apps: watchlist (the default list's id and name; screen_tickers and list_watchlists take it as id:<id>), answerLength (short or full), wording (plain or expert), lookAhead (5, 10 or 21 sessions, for odds and expected moves when the user names no time), charts (off means numbers without chart tools, where another tool has them), suggestions (on means an answer that is not short ends with three short numbered next questions these tools can answer, never a trade, and a reply of only 1, 2 or 3 asks that one; off means none), suggestionsPaused (true while an admin has them off for everyone) and url (the Profile page). A preference not set is null; charts and suggestions are on until turned off. update_preferences changes them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
       }
     }
   ]

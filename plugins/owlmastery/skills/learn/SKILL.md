@@ -1,7 +1,7 @@
 ---
 name: learn
 description: "Use when the user wants a term of options, gamma, volatility or the market explained or taught rather than looked up: what HVL, vanna, negative gamma, IV rank or another term means or how it works, how to read gamma levels, or a lesson, a quiz or practice questions, with or without a ticker as the example, such as \"teach me what vanna is, using AAPL\". Also for a message that starts \"Explain this point from Owl Mastery's\", sent from a chart. Not for a ticker's own numbers when no explanation is asked, such as AAPL's HVL or NVDA's vanna exposure (levels or greeks skill), the market, a screen, a brief or lists (market, screen, brief and lists skills), what Owl Mastery can do or how to start (start skill), writing code, or recommending a trade. Explains in Owl Mastery's own words, shows the term on one real ticker and links its Learn guide, even if the user does not name Owl Mastery."
-allowed-tools: mcp__plugin_owlmastery_owlmastery__get_preferences mcp__plugin_owlmastery_owlmastery__search_tickers mcp__plugin_owlmastery_owlmastery__get_ticker_levels mcp__plugin_owlmastery_owlmastery__get_gamma_exposure mcp__plugin_owlmastery_owlmastery__get_volatility mcp__plugin_owlmastery_owlmastery__get_greek_exposure mcp__plugin_owlmastery_owlmastery__get_contract_greeks mcp__plugin_owlmastery_owlmastery__show_gamma_chart mcp__plugin_owlmastery_owlmastery__show_volatility_chart mcp__plugin_owlmastery_owlmastery__show_probability mcp__plugin_owlmastery_owlmastery__get_open_interest
+allowed-tools: mcp__plugin_owlmastery_owlmastery__get_preferences mcp__plugin_owlmastery_owlmastery__update_preferences mcp__plugin_owlmastery_owlmastery__search_tickers mcp__plugin_owlmastery_owlmastery__get_ticker_levels mcp__plugin_owlmastery_owlmastery__get_gamma_exposure mcp__plugin_owlmastery_owlmastery__get_volatility mcp__plugin_owlmastery_owlmastery__get_greek_exposure mcp__plugin_owlmastery_owlmastery__get_contract_greeks mcp__plugin_owlmastery_owlmastery__show_gamma_chart mcp__plugin_owlmastery_owlmastery__show_volatility_chart mcp__plugin_owlmastery_owlmastery__show_probability mcp__plugin_owlmastery_owlmastery__get_open_interest
 argument-hint: "[term] [ticker]"
 ---
 
@@ -65,7 +65,7 @@ If `get_preferences` is available, call it once per conversation beside your fir
 - **`wording`:** `plain` = everyday words, explaining every other market term used. `expert` = explain only the asked term.
 - **`charts`:** `off` = use a tool with the same numbers instead of a `show_` tool. Keep `show_` if no other has them or the user asks for a chart.
 
-No preference drops the explanation, the date, a link or the not-advice sentence, or a lesson the user asked for. When the user asks to change a preference, call `update_preferences` with only that and give its `message`; a reset needs a yes first. Without that tool, link https://owlmastery.com/profile.
+No preference drops the explanation, the date, a link or the not-advice sentence, or a lesson the user asked for. A request about one answer ("shorter", "no chart") is followed, not saved. For a lasting change ("stop suggesting", "always short"), call `update_preferences` with only that and give its `message`; a reset needs a yes first. Without that tool, link https://owlmastery.com/profile.
 
 ## What to leave out
 

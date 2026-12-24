@@ -21,6 +21,8 @@ The skills use all of these. The server has had every one of them since 2026-12-
 
 **Settings in the chat (plugin 0.12.1).** `update_preferences` saves the settings the user asks to change and answers a `message` for them. `get_preferences` also has `lookAhead`, `charts` and `suggestions`. On a server without `update_preferences`, the skills link the profile page.
 
+**Changing the preferences in the chat (plugin 0.12.1).** `get_preferences` also answers `lookAhead`, `charts` and `suggestions`. `update_preferences` saves the user's choices, and `reset` sets them all back. Without it the skills link the profile page. A newer server adds `suggestionsPaused`, true while an admin has suggestions off for everyone.
+
 **Explain this (plugin 0.10.0).** The probability and gamma cards have a button that sends a question with the selected point's numbers to the chat. Its first words are "Explain this point from Owl Mastery's", which the `learn` skill's description names: change both together.
 
 **A notice of a newer plugin (plugin 0.11.0).** The plugin sends its name and version in the `X-OwlMastery-Plugin` header. An answer to an older plugin has `pluginUpdate`, a message that tells the user about the newer one and how to update.
