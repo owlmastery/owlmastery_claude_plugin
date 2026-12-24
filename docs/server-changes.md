@@ -23,7 +23,7 @@ The skills use all of these. The server has had every one of them since 2026-12-
 
 **Changing the preferences in the chat (plugin 0.12.1).** `get_preferences` also answers `lookAhead`, `charts` and `suggestions`. `update_preferences` saves the user's choices, and `reset` sets them all back. Without it the skills link the profile page. A newer server adds `suggestionsPaused`, true while an admin has suggestions off for everyone.
 
-**Notes about the user (plugin 0.13.2).** `update_memory` saves, changes and forgets short notes about the user's trading, and `get_preferences` answers them in `notes`, each with `id`, `text` and `savedOn`, left out when there are none. `forgetAll` first answers `needsYes` and a question. Without the tool, the `memory` skill links the profile page.
+**Notes about the user (plugin 0.13.2).** `update_memory` saves, changes and forgets short notes about the user's trading, and `get_preferences` answers them in `notes`, each with `id`, `text` and `savedOn`, left out when there are none. `forgetAll` first answers `needsYes` and a question. Without the tool, the `memory` skill links the profile page. `file` saves, changes or deletes a longer Markdown text, `browse_memory` lists and opens them, and `get_preferences` has their top-level names in `files`. Without `browse_memory`, the `report` skill asks what to put in the report.
 
 **Explain this (plugin 0.10.0).** The probability and gamma cards have a button that sends a question with the selected point's numbers to the chat. Its first words are "Explain this point from Owl Mastery's", which the `learn` skill's description names: change both together.
 

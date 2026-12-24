@@ -1,0 +1,1 @@
+{"notes":[],"file":{"id":91,"path":"report","about":"What goes in my report","savedOn":"2026-12-24"},"message":"Saved the file “report” (What goes in my report). It says:\n\n1. SPX and NDX against their levels\n2. The biggest movers","url":"https://owlmastery.com/profile"}

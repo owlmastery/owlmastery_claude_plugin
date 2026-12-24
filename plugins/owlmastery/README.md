@@ -1,8 +1,8 @@
 # Owl Mastery
 
-This plugin connects Claude to the Owl Mastery MCP server: daily gamma levels, option Greeks, implied volatility and market data for US stocks and the indexes SPX, NDX, RUT and VIX, not ETFs. Ten skills teach Claude to use it.
+This plugin connects Claude to the Owl Mastery MCP server: daily gamma levels, option Greeks, implied volatility and market data for US stocks and the indexes SPX, NDX, RUT and VIX, not ETFs. Eleven skills teach Claude to use it.
 
-You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists, and saves your answer settings and your notes when you ask. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
+You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists, and saves your answer settings, notes and files when you ask. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
 
 ## Ask things like
 
@@ -38,12 +38,13 @@ You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI
 | `lists` | Creates or renames a watchlist, or adds or removes tickers. It previews each change and saves it only after you confirm, on a connection you allowed that for. To delete or reorder a list, it links the page that does. |
 | `learn` | Explains a term in Owl Mastery's own words, with a real ticker as the example and a link to its guide, or teaches it with a lesson or a quiz of three questions. |
 | `config` | Shows your answer settings and changes the one you pick. It runs only when you type `/owlmastery:config`. |
-| `memory` | Keeps short notes about your trading, such as "I mostly trade weekly SPX options", in your Owl Mastery account, where every AI app you connect reads them. It lists them, changes one or forgets them. |
+| `report` | Writes the report you described once ("I always want a report with SPX and NDX against their levels, my Semis list and the biggest movers"), with the latest data, each time you ask for "my report". |
+| `memory` | Keeps short notes about your trading and longer files, such as a checklist, in your Owl Mastery account, where every AI app you connect reads them. It lists them, changes one or forgets them. |
 | `start` | A short tour for a new user: checks the sign-in, says what the data is, and shows one example and three questions to try. |
 
 **Your settings.** Suggested next questions, charts on or off, short or full answers, plain or expert words, how far ahead odds look, and a default list. Change them with `/owlmastery:config`, by asking in the chat ("stop suggesting"), or under **Answers in AI apps** on your Owl Mastery profile page. They are saved in your account, so every connected app follows them. What you ask in the chat comes first.
 
-**Your memory.** Short notes about your trading that every AI app you connect can read. Say "remember that…" or "what does Owl Mastery remember about me?", or type `/owlmastery:memory`, or open **Memory in AI apps** on your Owl Mastery profile page. They are saved in your account, apart from the memory of Claude, ChatGPT or Codex, and each app asks or tells you what it saves.
+**Your memory.** Every AI app you connect can read what you saved: short notes about your trading, and longer files such as what goes in your report. Say "remember that…", "I always want a report with…" or "what does Owl Mastery remember about me?", or type `/owlmastery:memory`, or open **Memory in AI apps** on your Owl Mastery profile page. Files can sit in folders and point to each other, and a chat opens one only when it needs it. This memory is in your account, apart from the memory of Claude, ChatGPT or Codex.
 
 In a terminal no chart is drawn: the answer has the numbers and the link. A plugin update can be out before the server has what it uses. Until then the skills use what the server has, or say what is not there yet.
 
