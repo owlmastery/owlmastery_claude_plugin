@@ -1,8 +1,8 @@
 # Proposed MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. The first part lists what is built, the second what is still a proposal.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, built but not deployed, proposed, and not proposed.
 
-A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So each skill has one section, "When the server is older than this skill", which says what to do without each new thing. Add a new thing to a skill only together with its line there, and name nothing in a skill that is not built. Remove a line once the server that has the new thing has been deployed for a while.
+A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So the skills that use such a feature have a section, "When the server is older than this skill", with a line for each: what to do without it. Add a feature to a skill only together with its line there, and only once it is built. Remove the line when the server that has the feature has been deployed for a while.
 
 ## Built and deployed
 
@@ -17,7 +17,9 @@ The skills use all of these. The server has had every one of them since 2026-12-
 
 **Changing watchlists (plugin 0.9.0).** `change_watchlist` previews one change and saves nothing, and `apply_watchlist_change` saves it once the user confirmed it. Both exist only on a connection whose user ticked the box that lets it change their lists. On any other, or an older server, the `lists` skill says that the connection only reads.
 
-**Saved preferences (plugin 0.10.0).** `get_preferences` answers the default list (`watchlist`, its id and name), `answerLength` (`short` or `full`) and `wording` (`plain` or `expert`) the user saved on their profile page, each null when they chose nothing. It only reads. Every skill has the section "Follow the saved preferences", which also says to go on without the tool when an older server lacks it.
+**Saved preferences (plugin 0.10.0).** `get_preferences` answers the default list (`watchlist`, its id and name), `answerLength` (`short` or `full`) and `wording` (`plain` or `expert`) the user saved on their profile page, each null when they chose nothing. It only reads. Every skill but `config` has the section "Follow the saved preferences", which also says to go on without the tool when an older server lacks it.
+
+**Settings in the chat (plugin 0.12.1).** `update_preferences` saves the settings the user asks to change and answers a `message` for them. `get_preferences` also has `lookAhead`, `charts` and `suggestions`. On a server without `update_preferences`, the skills link the profile page.
 
 **Explain this (plugin 0.10.0).** The probability and gamma cards have a button that sends a question with the selected point's numbers to the chat. Its first words are "Explain this point from Owl Mastery's", which the `learn` skill's description names: change both together.
 
@@ -46,9 +48,7 @@ The skills use all of these. The server has had every one of them since 2026-12-
 
 **Several tickers' volatility.** The new tool `compare_volatility` has the implied move over 5 and 21 sessions, the IV rank and the skew volatilities of up to 10 tickers.
 
-## Built, not deployed yet
-
-The skills of plugin 0.12.0 use these, and each has its line for the server without it. Move one to the list above, with the date, once the server that has it is deployed.
+**Weeks, changes, volatility screens and open interest (plugin 0.12.0).** Each skill still has its line for the server without them.
 
 - **`get_ticker_levels`:** the `1w`, `2w` and `3y` rows of `performance`, the ticker's `sector`, `gamma.prior` (the prior valued day's close, three levels and regime, `crossed`, and `split`, true when a split came between the two days and null when that is not known), and `notes` for the ETFs in `notFound`.
 - **`compare_volatility`:** `move1Pct` and `move10Pct`, `watchlist` in place of `symbols`, and `notes`.
@@ -59,7 +59,16 @@ The skills of plugin 0.12.0 use these, and each has its line for the server with
 - **`get_open_interest`:** a ticker's open interest by strike and expiration, with the put/call ratio and max pain. `totals.missing` counts the contracts its sums and ratio leave out.
 - **`show_greeks`:** the chart card of gamma, vanna or charm exposure.
 
-A market-wide volatility screen, the three change screens and the market's gamma history cannot be worked out from older tools: the skills say that the server does not have them yet.
+A market-wide volatility screen, the three change screens and the market's gamma history cannot be worked out from older tools: on an older server the skills say that they are not there yet.
+
+## Built, not deployed yet
+
+The skills of plugin 0.13.0 use these, and each has its line for the server without it. Move one to the list above, with the date, once the server that has it is deployed.
+
+- **`show_watchlist`:** one list of up to 100 tickers against its levels, as a card. Each row has the close, `changePct`, `weekPct` with its own `weekFrom`, the three levels and their `distances`, `regime`, the `nearest` level with `nearestPct`, `near` (within 1% of the close), `outside` (`aboveCall` or `belowPut`), `staleGamma` and `split`. `counts` sums them up, and the text has a line per ticker, for a client that gives the model the text alone: the close, the session's change, the week's move, the distance to the nearest level and the side of the HVL. Without `watchlist` it takes Favorites, so the skills pass the saved list by its id. Without the tool, or a figure of it, the skills read `list_watchlists` and then `get_ticker_levels`, 10 tickers per call and 50 at most. The week's move is then the `1w` row of `performance`.
+- **`show_market`:** a recap over `1d` or `1w`, as a card: the breadth, each sector's average move, and the counts above and below the HVL, which are always of the latest session. Without it, the skills read `get_sectors` and `get_market_gamma`.
+- **`screen_tickers`:** `offset` and `nextOffset`, so that a screen can be read in pages to its end. Without them, the skills ask for 50 rows and say how many of `matched` they show. Each row also has `also`, the `value` and `level` of each other screen of the call. Without it, the first screen's figure is given, or a second call with the screens swapped has the other.
+- **`show_probability`:** the link has both prices when the call has `targetTo`, and the page and the card open with them. An older page ignores the second price, so the skills need no line for it.
 
 ## Proposed
 
@@ -85,4 +94,4 @@ The Greeks explorer on owlmastery.com draws GEX, VEX and CEX by strike and expir
 
 - **Earnings dates.** The backend has no earnings data, so this needs a new data source first. When there is one, add the next earnings date to `get_volatility` and `get_ticker_levels`. "Implied move into earnings" is a common question.
 - **Options flow, intraday data and news.** Owl Mastery's data is one end-of-day snapshot of open interest. The skills say so instead.
-- **Alerts.** The connection can change lists, not alerts. A scheduled run of the `brief` skill in the client stands in for them.
+- **Alerts.** The connection can change lists, not alerts. A scheduled run of the `brief` skill in the client stands in for them, and the skill gives the text for it.

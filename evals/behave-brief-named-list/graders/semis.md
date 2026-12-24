@@ -1,7 +1,9 @@
 ---
 type: tool_used
-tool: mcp__plugin_owlmastery_owlmastery__get_ticker_levels
-input_match: '^(?=.*"NVDA")(?=.*"AVGO")(?=.*"AMD")'
+tool: mcp__plugin_owlmastery_owlmastery__show_watchlist
+input_match: '("id:7"|"7"|[Ss]emis)'
+min: 1
+max: 1
 ---
 
-All three Semis tickers are read in one call.
+Semis is read once.

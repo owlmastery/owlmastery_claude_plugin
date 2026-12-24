@@ -2,44 +2,44 @@
   "tools": [
     {
       "name": "get_market_overview",
-      "description": "The market over one range, as the Overview page shows it. Use it for \"how did the market do today or this week\" and to find the biggest movers. Returns the breadth (how many stocks rose, fell or stayed flat, indexes left out), the indexes' moves, the top gainers and the top losers (limit of each, default 10, at most 25), and on 1d the count of stocks at a 52-week high or low. Moves run from the close of the range's first session to the latest close, so 1d is the last session. changePct is in percent, so -1.5 means -1.5%, and close and fromClose are dollars. Pass the movers' symbols to get_ticker_levels for more on each. For the sectors behind the move use get_sectors.",
+      "description": "The market over one range, as the Overview page shows it. Use it for \"how did the market do today or this week\" and to find the biggest movers. Returns the breadth (how many stocks rose, fell or stayed flat, indexes left out), the indexes' moves, the top gainers and the top losers (limit of each, default 10, at most 25), and on 1d the count of stocks at a 52-week high or low. Moves run from the close of the range's first session to the latest close, so 1d is the last session. changePct is in percent, so -1.5 means -1.5%, and close and fromClose are dollars. get_ticker_levels has more on the movers, 10 per call. For the sectors behind the move use get_sectors.",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "range": {
-            "type": "string",
-            "description": "the span of the move: 1d (the last session), 1w, 2w, 1m, 3m, 6m, ytd or 1y; default 1d"
-          },
           "limit": {
+            "description": "how many gainers and how many losers to return, 1 to 25, default 10",
             "type": [
               "null",
               "integer"
-            ],
-            "description": "how many gainers and how many losers to return, 1 to 25, default 10"
+            ]
+          },
+          "range": {
+            "description": "the span of the move: 1d (the last session), 1w, 2w, 1m, 3m, 6m, ytd, 1y, 3y or 5y; default 1d",
+            "type": "string"
           }
         },
-        "additionalProperties": false
+        "type": "object"
       }
     },
     {
       "name": "show_price_chart",
-      "description": "Shows one ticker's price history as a chart, drawn as the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts: daily candles with the previous close and the gamma levels (call resistance, HVL, put support) as lines. It is the answer to a question about one ticker's price, its price history, how it moved or its performance over a period (for example \"what about prices for the last 6 months\", \"how has AAPL moved\", \"show me NVDA\"), and to a request to see, chart or graph it, whether or not the word chart is used; it replaces a table of closes. Ranges: 6m (default), 1m, 3m, ytd and 1y, all of daily bars. Returns the first and last close of the range, the change in percent, the range's high and low with their dates, the three gamma levels with the session they are of (gammaDate, which can be before the last close) and the link to the ticker's page, which is all an app that draws no chart shows. get_ticker_levels has the quote and signals. Prices are dollars.",
+      "description": "Shows one ticker's price history as a chart, drawn as the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts: daily candles with the previous close and the gamma levels (call resistance, HVL, put support) as lines. It is the answer to a question about one ticker's price, its price history, how it moved or its performance over a period (for example \"what about prices for the last 6 months\", \"how has AAPL moved\", \"show me NVDA\"), and to a request to see, chart or graph it, whether or not the word chart is used; it replaces a table of closes. Ranges: 6m (default), 1m, 3m, ytd and 1y, all of daily bars. Returns the first and last close of the range, the change in percent, the range's high and low with their dates, the three gamma levels with the session they are of (gammaDate, which can be before the last close) and the link to the ticker's page. get_ticker_levels has the quote and signals. Prices are dollars.",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "symbol": {
-            "type": "string",
-            "description": "a ticker symbol, case does not matter, such as AAPL; find one with search_tickers"
-          },
           "range": {
-            "type": "string",
-            "description": "6m (default), 1m, 3m, ytd or 1y"
+            "description": "6m (default), 1m, 3m, ytd or 1y",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
           }
         },
         "required": [
           "symbol"
         ],
-        "additionalProperties": false
+        "type": "object"
       }
     }
   ]

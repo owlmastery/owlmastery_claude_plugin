@@ -1,0 +1,750 @@
+{
+  "tools": [
+    {
+      "name": "compare_volatility",
+      "description": "Compares latest-session implied volatility for 1 to 10 tickers (symbols) or all tickers in a caller's watchlist, one row each. Answers which has the larger expected move, pricier options vs its own past, or higher IV rank. Returns 5- and 21-session and 30-day implied volatility, 25-delta put and call, implied 68% up/down moves over 1, 5, 10 and 21 sessions as % of close (move1Pct to move21Pct: half the range), where the 21-session implied volatility ranks against at most the ticker's last 92 sessions, not 52 weeks (percentile, ivRank) and the volatility of the past 21 sessions. Volatilities are yearly fractions, so 0.25 is 25%; fields named Pct are percents. Rows keep the order asked, or the list's. To rank the whole market use screen_volatility. For one ticker's price ranges, term structure and history use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbols": {
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\",\"SPX\"]; leave it out with watchlist",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "watchlist": {
+            "description": "one of the caller's lists in place of symbols, by the id or name list_watchlists returns: every ticker of it, up to 100; id:4 always means the id 4",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_contract_greeks",
+      "description": "The Greeks of single option contracts of one ticker, from the newest session the database keeps them for (date, which can be older than the session of get_greek_exposure). For up to 3 expirations (expirations; without it the first at least 7, 28 and 85 days out) it returns the call and put at the money, at 25 delta (the call at +0.25 and the put at -0.25 delta), and at the strikes nearest a price (around, default the expiration's forward price; strikes, default 5, at most 11), each with implied volatility, delta, gamma, vega, theta, rho, vanna, charm, vomma, ultima, veta, epsilon, lambda and the mark, with open interest on the strikes, and it lists the nearest 80 expirations of the chain (listedLater counts the rest). Each value is of one contract per share of the underlying, not multiplied by the contract size and not a dealer exposure: delta and gamma per $1 move (for an index, per point of the expiration's forward), vega, vanna, vomma and ultima per 1 percentage point of implied volatility, theta, charm and veta per calendar day, rho per 1 percentage point of the interest rate, epsilon per 1 percentage point of the dividend yield (for an index, of the yield that put-call parity implies), and lambda the percent change of the option's price for a 1% move. For one Greek across every expiration use get_greek_term, for open interest summed and max pain get_open_interest. A null is a value the database does not hold, never zero; available false means it holds no contract Greeks yet.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "around": {
+            "description": "the price in dollars the returned strikes are nearest to; each expiration's forward price, else spot, without it. Only strikes from lo to hi of the answer are kept, about 20% of spot each side, so a price beyond them answers the strikes at that edge",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "expirations": {
+            "description": "up to 3 expirations, each YYYY-MM-DD, or ROOT:YYYY-MM-DD when two roots share the date, such as SPXW:2027-01-15; listed in the answer names the nearest 80",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "strikes": {
+            "description": "how many strikes per expiration to return, 1 to 11, default 5",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_gamma_exposure",
+      "description": "One ticker's latest-session gamma exposure by strike or expiry (get_ticker_levels already has key levels and total). Returns strikes nearest spot (default 30, max 60, ascending) with net, call and put exposure, only within 10% of latest close (further strikes are omitted, so fewer may return). The totals cover every strike of the chain, so the listed ones need not sum to them. Also returns the exposure per expiry with its days to expiry (the nearest four, then monthly expiries up to eight in all), one \"later\" total for every expiry not listed, which can hold expiries earlier than the last one listed, and the total of the previous valued session to compare with. A session without strike data has total null, which does not mean 0. Exposure is dollars of dealer delta per $1 move in the underlying, calls positive and puts negative, and net is call plus put; each is rounded to 6 significant digits of the largest of the three. Strikes and spot are dollars. A ticker without gamma data answers an error; use get_ticker_levels for it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "strikes": {
+            "description": "how many strikes nearest the spot price to return, 1 to 60, default 30, from those within 10% of the latest close; the totals cover every strike whatever this is",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_gamma_history",
+      "description": "A ticker's gamma exposure session by session, as numbers, from the history the GEX explorer on owlmastery.com draws. Returns, oldest first, one row per session with options data in the last 20, 60, 120 or 250 sessions (sessions, default 20): the date, the spot price, the call resistance, the HVL and the put support (dollars; null without levels), and the total call, put and net exposure over every strike (null, which does not mean 0, on a session without valid strike data), with the link to the explorer. Exposure is dollars of dealer delta per $1 move in the underlying, calls positive and puts negative, and net is call plus put; each is rounded to 6 significant digits of the largest of the three. A session without options data has no row, so the answer can hold fewer rows than the period. For one session's exposure by strike or by expiry use get_gamma_exposure; for the explorer's graphs use show_gex_explorer.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sessions": {
+            "description": "the sessions the history spans: 20 (default), 60, 120 or 250",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_greek_exposure",
+      "description": "One ticker's exposures on the latest valued session or on/before date: 7 totals (gamma GEX, delta DEX, vanna VEX, charm CEX, speed, zomma, color), each with prior valued total and change; plus GEX, VEX and CEX by strike (strikes: nearest spot, not largest exposure; default 20, max 40, ascending), at the chain's 5 largest strikes each (topStrikes, by net size), and by expiry (nearest first, default 12, max 40, plus one \"later\" sum for all remaining expiries). GEX is dollars of dealer delta per $1 rise of the underlying, VEX per 1 percentage point rise of implied volatility, and CEX by the next session's close (a Friday covers the weekend), or by expiry if sooner; all three count calls positive and puts negative, on the assumption that dealers are long every call and short every put, and net is call plus put. DEX is the dollars of delta in the open interest in each option's own sign, not a dealer position. Speed, zomma and color exposure are the change of GEX for a 1% rise of spot, a 1 percentage point rise of implied volatility and the time to the next session's close, or to expiry if sooner. Only GEX, VEX and CEX have sides, strikes and expiries; the totals are the stored day totals and the sides are sums over strikes or expiries, so the two need not add up. A null is never zero: it is a number the database does not hold. With available false the database holds gamma only: every total is null, gex too, and only the gex sums by strike and expiry and the gex list of topStrikes are answered. For gamma levels use get_ticker_levels; for single option contracts use get_contract_greeks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "a session, YYYY-MM-DD; the latest valued session without it, and the valued session on or before it otherwise",
+            "type": "string"
+          },
+          "expirations": {
+            "description": "how many expirations to return, nearest first, 1 to 40, default 12; later sums the rest",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "strikes": {
+            "description": "how many strikes nearest the spot price to return, 1 to 40, default 20; otherStrikes sums the rest",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_greek_history",
+      "description": "One ticker's seven exposure totals session by session: one row per valued session in the last 20, 60 or 120 sessions (sessions, default 20), oldest first, with the date, the spot price, 30-day implied volatility and gex, dex, vex, cex, speedEx, zommaEx and colorEx in the units of get_greek_exposure. A total is null on a session the database does not hold it for, never zero. A session without options data has no row, so the answer can hold fewer rows than the period. With exposure the answer has that exposure alone: the rows are in series, each with the date, the spot price, 30-day implied volatility, value (the stored day total) and, for gex, vex and cex, call and put (sums over the strikes, which need not add up to value), days is empty, and sessions can also be 250. For one session by strike and expiry use get_greek_exposure.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "exposure": {
+            "description": "one exposure to read alone: gex, dex, vex, cex, speedEx, zommaEx or colorEx. The rows are then in series, sessions may also be 250, and gex, vex and cex come with their call and put sums",
+            "type": "string"
+          },
+          "sessions": {
+            "description": "the sessions the history spans: 20 (default), 60 or 120, and with exposure also 250",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_greek_term",
+      "description": "Term structure of one single-contract Greek across one ticker's expirations from the newest session with stored contracts (date, possibly older than get_greek_exposure). For nearest expirations (expirations, default 20, max 40), returns call and put at the money (strike nearest that expiration's forward price, else spot) and at 25 delta (+0.25 call, -0.25 put), each with strike and greek value. Use get_contract_greeks for all Greeks by strike on a few expirations. Each value is of one contract per share of the underlying, not multiplied by the contract size and not a dealer exposure: delta and gamma per $1 move (for an index, per point of the expiration's forward), vega, vanna, vomma and ultima per 1 percentage point of implied volatility, theta, charm and veta per calendar day, rho per 1 percentage point of the interest rate, epsilon per 1 percentage point of the dividend yield (for an index, of the yield that put-call parity implies), and lambda the percent change of the option's price for a 1% move. Where two option roots share a date, such as SPX and SPXW, the one with more valued strikes stands for it. A null is a value the database does not hold, never zero; available false means it holds no contract Greeks yet.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expirations": {
+            "description": "how many expirations to return, nearest first, 1 to 40, default 20; later counts the rest",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "greek": {
+            "description": "the Greek to read: delta, gamma, vega, theta, rho, vanna, charm, vomma, ultima, veta, epsilon or lambda",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "greek"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_market_gamma",
+      "description": "How the market closed against its gamma levels on the latest session, as owlmastery.com/stocks/report shows it. Use it for \"how many stocks are in negative gamma\" or \"which sectors are mostly below their HVL\". Returns, for every stock and index together and for each GICS sector with a member: total (tickers counted, those without gamma levels included), withGamma (those with levels, the HVL among them), above, below and at (closed above, below or exactly at the HVL), aboveCall (above call resistance), belowPut (below put support), staleQuotes (counted on a close from a session before asOf) and staleGamma (counted on gamma levels from a session before asOf). A close below the HVL may come with larger moves, but it says where the close sits, not that the ticker's total gamma exposure is negative: the sign of gamma.total in get_ticker_levels says that. The counts describe options positioning, not the next move's direction. To list the tickers behind a count use screen_tickers. For the counts session by session use get_market_gamma_history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_market_gamma_history",
+      "description": "The market's gamma breadth over time: how many tickers closed above and below their HVL, session by session. Use it for \"is more of the market in negative gamma than a month ago\" or \"when did most tickers last close below their HVL\". Returns one row for each of the last 20, 60 or 120 sessions (sessions, default 20), oldest first: valued (the stocks and indexes with a price and an HVL of that day), above, below and at (closed above, below or exactly at the HVL; the three add up to valued) and belowPct (below in percent of valued). The share above is above / valued: 100 - belowPct also counts the tickers exactly at the HVL. valued differs by session, so shares compare across days and counts do not. A session without a valued ticker has zeros and a null belowPct, not 0%; from and to are the first and last sessions with one, so a later from is where the history starts. get_market_gamma counts every ticker at its own latest close and levels, even older ones, so its counts can differ from the newest row's. A close below the HVL says where the price sits, not that the ticker's total gamma exposure is negative, and the counts describe options positioning, not the next move's direction. For the sectors and the latest counts use get_market_gamma, for one ticker's history get_gamma_history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sessions": {
+            "description": "the sessions the history spans: 20 (default), 60 or 120",
+            "type": [
+              "null",
+              "integer"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_market_overview",
+      "description": "The market over one range, as the Overview page shows it. Use it for \"how did the market do today or this week\" and to find the biggest movers. Returns the breadth (how many stocks rose, fell or stayed flat, indexes left out), the indexes' moves, the top gainers and the top losers (limit of each, default 10, at most 25), and on 1d the count of stocks at a 52-week high or low. Moves run from the close of the range's first session to the latest close, so 1d is the last session. changePct is in percent, so -1.5 means -1.5%, and close and fromClose are dollars. get_ticker_levels has more on the movers, 10 per call. For the sectors behind the move use get_sectors.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "how many gainers and how many losers to return, 1 to 25, default 10",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "range": {
+            "description": "the span of the move: 1d (the last session), 1w, 2w, 1m, 3m, 6m, ytd, 1y, 3y or 5y; default 1d",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_open_interest",
+      "description": "One ticker's open interest in option contracts, with put/call ratios and max pain, on the newest session the database keeps contracts for (date, which can be older than the latest session). Use it for \"where is the open interest\", \"what is the put/call ratio\" or \"what is max pain\". Returns totals over every expiration after date: call and put open interest and putCallRatio (puts over calls, by open interest, not by volume); the same for each of the nearest 12 expirations, and for expiration when it is a later one, with maxPain, the listed strike where the options in the money at expiration would be worth the least in total (the lower one on a tie); and the strikes with the largest open interest of calls and puts together, largest first (strikes, default 20, at most 40), over every expiration or over expiration alone. Max pain is a calculation from open interest, not a forecast of the price, and there is none for all the expirations together. missing counts the contracts without stored open interest: the sums and the ratio of totals leave them out, and an expiration with any has a null putCallRatio and maxPain. A null is a value that is not known, never zero. skippedRoots names the option series left out because a corporate action changed what their contracts deliver. available false means the database holds no contracts yet. There is no history of open interest, and it does not say who holds the contracts. For the Greeks of single contracts use get_contract_greeks, for dealer gamma by strike get_gamma_exposure.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expiration": {
+            "description": "the expiration strikes are of: YYYY-MM-DD, or ROOT:YYYY-MM-DD when two roots share the date, such as SPXW:2027-01-15; without it strikes sum every expiration",
+            "type": "string"
+          },
+          "strikes": {
+            "description": "how many strikes to return, largest open interest first, 1 to 40, default 20",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_preferences",
+      "description": "Returns the user's saved preferences for answers in AI apps: watchlist (the default list's id and name; every tool with a watchlist input takes it as id:<id>), answerLength (short or full), wording (plain or expert), lookAhead (5, 10 or 21 sessions, for odds and expected moves when the user names no time), charts (off means numbers without chart tools, where another tool has them), suggestions (off means no suggested next questions) and url (the Profile page). A preference not set is null; charts and suggestions are on until turned off. update_preferences changes them.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_sectors",
+      "description": "Every GICS sector's move over one range, best first: stock count, stocks up (up), down (down), and equal-weight average % change (avgPct). Pass sector (spelled as returned, any case) to also get its stocks and moves, best first (limit, default 100, max 200); When more stocks follow, stocksLeft counts them and nextOffset is the offset for the next call. changePct is percent (-1.5 = -1.5%). Without sector, stocks is empty. Unknown sectors error listing valid names.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "how many of the named sector's stocks to return, 1 to 200, default 100",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "offset": {
+            "description": "how many of the named sector's stocks to skip, 0 or more, default 0; pass nextOffset from the last answer to read the next page",
+            "type": "integer"
+          },
+          "range": {
+            "description": "the span of the move: 1d (the last session), 1w, 2w, 1m, 3m, 6m, ytd, 1y, 3y or 5y; default 1d",
+            "type": "string"
+          },
+          "sector": {
+            "description": "a sector name from this tool's answer, in any case, such as Information Technology; leave it out to get only the sector rows",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_ticker_levels",
+      "description": "The latest session of 1 to 10 tickers at once: quote, sector, daily stats, performance per range (1w to 5y), four technical signals and the gamma levels, with those of the valued day before (gamma.prior). It answers \"how is AAPL doing\", compares a few tickers, and takes the symbols of a watchlist or of the movers, up to 10 per call. Prices are dollars, volume is shares, and changePct and performance pct are percents (-1.5 is -1.5%). Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. The gamma levels are in dollars: the strikes callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; the closest level to what other sites call the gamma flip, which they may compute differently) and gammaWall, the prices oneDayMin and oneDayMax (the 1-day range at the 30-day implied volatility), and topStrikes, up to ten strikes in rank order, ranked by the size of net gamma exposure times net delta exposure, with five strikes inside the 1-day range first. gamma.total sums all strikes in dealer delta dollars per $1 underlying move (calls positive, puts negative); null, not 0, with levels but no strike data. gamma.regime is positive (close > HVL), negative (< HVL) or at (= HVL), where the close sits, not the sign of gamma.total. gamma.distances gives each level's % distance from close (positive above). If gamma.date precedes quote date, gamma.stale is true. Without gamma data, gamma is null. A symbol the data lacks is in notFound, not an error, so search_tickers can check its spelling. For price history use show_price_chart, for per-strike gamma use get_gamma_exposure, and for implied volatility use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbols": {
+            "description": "1 to 10 ticker symbols, case does not matter, such as [\"AAPL\", \"SPX\"]; a symbol repeated is answered once",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_volatility",
+      "description": "The options market's implied volatility of one ticker on its latest session. Returns the implied volatility for the next 5 and 21 sessions (h5, h21), at 7, 30, 60 and 91 days (iv7 to iv91), the 25-delta put and call, the term structure per expiry, the implied 68% and 95% price ranges 1, 5, 10 and 21 sessions ahead (prices in dollars, anchored on the anchor close), and rank, which places the 21-session implied volatility against at most the last 92 sessions, not 52 weeks, as a percentile and as an IV rank (ivRank) and counts how often past 68% ranges held (insidePct) and how often and how far the close ended above or below them. Every volatility is a yearly fraction, so 0.25 means 25%. Any field can be null when the options chain lacked the data; implied is null when it had no usable surface. history (up to 92) adds the latest sessions' 21-session implied volatility beside the realized volatility and the move (ret21, a fraction: 0.05 is 5% up) of the 21 sessions that followed, which shows whether volatility is rising and whether the options market overstated or understated the moves. It is market-implied only, with no model forecast. For the price and the gamma levels use get_ticker_levels.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "description": "how many of the latest sessions of daily implied and realized volatility to return, 0 to 92, default 0",
+            "type": "integer"
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_watchlists",
+      "description": "The caller's own watchlists, Favorites first. It answers \"my watchlist\", \"my favorites\" and \"my portfolio\". get_ticker_levels has more than the close, 10 tickers per call, and screen_tickers screens a list by its id or name. Returns each list with its id, name and tickers in the caller's order, and each ticker's latest close (dollars) and changePct (percent, so -1.5 means -1.5%). With watchlist, an id or a name, it returns that list alone. When the lists together hold more than 300 tickers, a call without watchlist answers an error that names each list with its ticker count. A list can be empty, and a user who never opened Owl Mastery's lists has none. A ticker with no quote yet has null close and changePct and no date.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "watchlist": {
+            "description": "one list, by its id or name from an earlier answer; a text that is one list's id and another's name is refused, and id:4 always means the id 4; leave it out for every list",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "screen_tickers",
+      "description": "Lists the stocks and indexes on one daily screen on the latest session, optionally within one GICS sector or one of the caller's lists (watchlist), and only those on up to 2 more screens too (also). The screens: negative-gamma (closed below the HVL), positive-gamma (above the HVL), below-put-support (below the put wall), above-call-resistance (above the call wall), near-hvl (within 0.5% of the HVL), near-put-support (at most 2% above the put wall), near-call-resistance (at most 2% below the call wall), rsi-oversold (RSI (14) at 30 or less), rsi-overbought (70 or more), near-52-week-high (within 3% of the 52-week high), wide-1-day-range (half the 1-day range at 3.5% of the close or more), most-volatile (stocks only, with a 20-day historical volatility of 50% or more), and three against the session before: crossed-below-hvl and crossed-above-hvl (the close moved across the HVL) and levels-moved (the HVL or a wall moved by 5% of the close or more). Returns matched, how many tickers are on the screen, out of covered, those with the data it reads, and the rows in pages (limit, offset; nextOffset when more follow), most extreme first, on the near- screens nearest first. A row's value is the level's distance in percent of the close, negative for a level below it; on the RSI screens the RSI, on near-52-week-high the percent from the high, on wide-1-day-range half the range and on levels-moved the move, both in percent of the close, and on most-volatile the 20-day historical volatility in percent a year (50 is 50%, not the fraction the volatility tools answer). With also, matched and covered count the tickers every named screen picks and covers; value, level and place are the first screen's, and the row's also has the others'. A ticker without a bar or levels for asOf stays on with its older ones (quoteDate, gammaDate; counted in staleQuotes and staleGamma), but not on the last three screens. A screen describes positioning or momentum, not a forecast. For a named ticker use get_ticker_levels.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "also": {
+            "description": "up to 2 more screens every row must also be on, such as [\"rsi-oversold\"]; rows keep the first screen's value, level and order, and their also has the figure of each of these",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "limit": {
+            "description": "how many rows to return, 1 to 50, default 15",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "offset": {
+            "description": "how many rows to skip, 0 or more, default 0; pass nextOffset from the last answer to read the next page",
+            "type": "integer"
+          },
+          "screen": {
+            "description": "the screen: negative-gamma, positive-gamma, below-put-support, above-call-resistance, near-hvl, rsi-oversold, rsi-overbought, near-52-week-high, near-put-support, near-call-resistance, wide-1-day-range, most-volatile, crossed-below-hvl, crossed-above-hvl or levels-moved",
+            "type": "string"
+          },
+          "sector": {
+            "description": "a GICS sector, in any case, such as Energy or Information Technology; leave it out to screen every ticker",
+            "type": "string"
+          },
+          "watchlist": {
+            "description": "one of the caller's lists, by the id or name list_watchlists returns; the screen then covers only its tickers; a text that is one list's id and another's name is refused, and id:4 always means the id 4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "screen"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "screen_volatility",
+      "description": "Ranks the stocks and indexes by implied volatility on the latest session with volatility data, highest value first, optionally within one GICS sector or one of the caller's lists (watchlist), and only those on up to 2 of screen_tickers' screens too (also). It answers \"which stocks have the highest IV rank\", \"what is expected to move most this month\" and \"where is implied volatility above realized\". by picks the value: iv-rank (where the 21-session implied volatility sits between the lowest and the highest of the ticker's recent sessions, 0 to 100, over at most 92 sessions, not 52 weeks), implied-move (half the 5- or 21-session implied 68% range as % of price: expected up/down move) or implied-vs-realized (21-session implied minus past 21-session realized volatility, yearly fraction where 0.05 = 5 percentage points; only > 0). Returns matched (ranked count) out of covered (tickers with required data) and top rows (limit, default 15, max 50) with value, IV rank, percentile, implied and realized volatility, and expected move. The volatilities h21 and moved21 are yearly fractions, so 0.25 is 25%. A high rank compares a ticker's implied volatility with its own past, which does not say that its options are mispriced. For tickers you can name use compare_volatility, and for the realized volatility of the past 20 days use screen_tickers' most-volatile.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "also": {
+            "description": "up to 2 screens of screen_tickers every row must also be on, such as [\"negative-gamma\"]",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "by": {
+            "description": "what to rank by: iv-rank, implied-move or implied-vs-realized",
+            "type": "string"
+          },
+          "limit": {
+            "description": "how many rows to return, 1 to 50, default 15",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "sector": {
+            "description": "a GICS sector, in any case, such as Energy or Information Technology; leave it out to rank every ticker",
+            "type": "string"
+          },
+          "sessions": {
+            "description": "with implied-move only: the sessions ahead of the move, 5 or 21, default 21",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "watchlist": {
+            "description": "one of the caller's lists, by the id or name list_watchlists returns; only its tickers are ranked; id:4 always means the id 4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "by"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "search_tickers",
+      "description": "Finds tickers by symbol prefix or company name, symbol matches first. The other tools need an exact symbol, and this resolves a company name or a partial symbol to one. Returns symbol, name, exchange and isIndex for up to limit matches (default 10, at most 25), with total, hasMore and nextOffset to page on. An empty query lists every ticker. For example, \"nvda\" finds the symbol NVDA and \"apple\" finds Apple Inc.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "how many tickers to return, 1 to 25, default 10",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "offset": {
+            "description": "how many matches to skip, 0 or more, default 0; pass nextOffset from the last answer to read the next page",
+            "type": "integer"
+          },
+          "query": {
+            "description": "a symbol prefix or part of a company name, case does not matter, such as NVD or nvidia; empty lists every ticker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_gamma_chart",
+      "description": "Shows one ticker's gamma exposure by strike as a chart, drawn as the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot gamma, GEX or the gamma levels of a ticker. Views: key-levels (default: the bars with call resistance, the HVL and put support marked), by-strike (net exposure per strike), regime (the exposure profile, shaded above and below the HVL), calls-puts (call and put exposure, with net as a line) and change (the latest session against the previous valued one). The chart draws the strikes within 10% of the ticker's latest close. Returns the spot price, the three levels, the total exposure over every strike (null, which does not mean 0, without strike data) and the link to the ticker's page. Exposure is dollars of dealer delta per $1 move in the underlying. For the numbers per strike or per expiry use get_gamma_exposure.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          },
+          "view": {
+            "description": "key-levels (default), by-strike, regime, calls-puts or change",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_gex_explorer",
+      "description": "Opens owlmastery.com's GEX explorer for one ticker (in apps showing Owl Mastery charts): gamma exposure over sessions with filter bar and switchable, filterable graphs (gamma surface, totals grid and more). Answers requests to explore gamma exposure over time, gamma history, expirations, or the GEX explorer. Returns latest options session's spot, call resistance, HVL, put support, total call, put and net exposure, and explorer link. Exposure is dollars of dealer delta per $1 move in the underlying. For one session's exposure by strike or by expiry use get_gamma_exposure; for the numbers per session use get_gamma_history; for one chart of it use show_gamma_chart.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "description": "the sessions the explorer opens on: 20, 60 (default), 120 or 250",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_greeks",
+      "description": "Shows one ticker's gamma, vanna or charm exposure as a chart, drawn as the Greeks explorer on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot vanna or charm exposure, dealer Greeks by strike or by expiry, or one of the three over time. exposure picks gex (gamma, the default), vex (vanna) or cex (charm). Views: strike (default: calls and puts by strike, within 10% of the spot price), expiry (calls and puts by expiration, to one year) and history (the close and the net total over 20, 60, 120 or 250 sessions). Reads latest valued session, or on/before date (ending history there). Returns spot, stored day total, prior valued total, change, explorer link, and by view: 5 largest strikes, 5 largest expirations, or period's first, highest and lowest total. GEX is dealer delta dollars per $1 underlying rise, VEX per 1 percentage point implied volatility rise, CEX by next close (or earlier expiry), assuming dealers are long every call and short every put. A null is a number the database does not hold, never zero. For the gamma levels on a chart use show_gamma_chart; for more numbers per strike and expiry, or delta, speed, zomma and color exposure, use get_greek_exposure and get_greek_history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "a session, YYYY-MM-DD; the latest valued session without it, and the valued session on or before it otherwise. The view history ends there",
+            "type": "string"
+          },
+          "exposure": {
+            "description": "gex (gamma, the default), vex (vanna) or cex (charm)",
+            "type": "string"
+          },
+          "sessions": {
+            "description": "for the view history only: the sessions it spans, 20, 60 (default), 120 or 250",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as SPX or AAPL",
+            "type": "string"
+          },
+          "view": {
+            "description": "strike (default), expiry or history",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_market",
+      "description": "Shows the US market of the latest session or of the week as a card with one line per GICS sector, in apps that display Owl Mastery charts: each sector's average move, and the share of its tickers that closed above and below their HVL. It answers \"how did the market do today\", \"how was the week\" and requests to see the market or its sectors. Returns the breadth (how many ranked stocks rose, fell and stayed flat over range, no indexes), each sector's ranked stocks, how many rose and fell and avgPct (their equal-weight average move in percent, so -1.5 is -1.5%), and the counts against the gamma levels: of withGamma, the stocks and indexes with an HVL, how many closed above, below and at it, for the market and each sector (abovePct and belowPct are 0 to 100), and for the market alone aboveCall (above call resistance), belowPut (below put support), staleQuotes and staleGamma (an older close, older levels). The gamma counts are always of gamma.date, the latest session, also on 1w. The breadth is that of get_market_overview, the sector moves those of get_sectors and the gamma counts those of get_market_gamma. The indexes, the top movers and, for a day, the 52-week highs and lows are in get_market_overview, the stocks of one sector in get_sectors, and longer ranges in both.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "1d (the last session, the default) or 1w",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_price_chart",
+      "description": "Shows one ticker's price history as a chart, drawn as the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts: daily candles with the previous close and the gamma levels (call resistance, HVL, put support) as lines. It is the answer to a question about one ticker's price, its price history, how it moved or its performance over a period (for example \"what about prices for the last 6 months\", \"how has AAPL moved\", \"show me NVDA\"), and to a request to see, chart or graph it, whether or not the word chart is used; it replaces a table of closes. Ranges: 6m (default), 1m, 3m, ytd and 1y, all of daily bars. Returns the first and last close of the range, the change in percent, the range's high and low with their dates, the three gamma levels with the session they are of (gammaDate, which can be before the last close) and the link to the ticker's page. get_ticker_levels has the quote and signals. Prices are dollars.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "6m (default), 1m, 3m, ytd or 1y",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_probability",
+      "description": "Opens owlmastery.com's Probability explorer for one ticker (in apps showing Owl Mastery charts): a 3D close-price surface over the next 21 sessions, target-price odds and price distribution for a session, from options-implied volatility. Use for odds or probability of reaching a price, expected range or distribution, or exploring probabilities. Returns last close, 5- and 21-session implied volatility, the session's 68% price range, odds of closing above and below target, odds of touching target anytime up to that close, and explorer link. Optional target (dollars, within the explorer's range around close) and session (sessions, 1 to 21 ahead, or date) set those odds and 68% range; defaults are session 21 and target about 5% over close. Add targetTo for the odds that the close lies between two prices. The touch odds answer whether the price reaches a target by then, the above and below odds where it closes. Odds are 0 to 1: 0.0001 stands for anything smaller and 0.9999 for anything larger. Volatilities are yearly fractions, so 0.25 is 25%. Log-normal, no drift. For the term structure, the history and the 95% ranges use get_volatility, which has no odds.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "description": "the session the odds are for, YYYY-MM-DD, instead of sessions, never with it: one of the next 21 trading days. A weekend or a holiday is refused, with the sessions around it",
+            "type": "string"
+          },
+          "sessions": {
+            "description": "how many sessions ahead the odds are for, 1 to 21; 21 (default) is the last session the explorer shows",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          },
+          "target": {
+            "description": "the price in dollars to state the odds for; it must lie within the range the explorer shows around the close, which an error names. Leave it out for a price about 5% over the close",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "targetTo": {
+            "description": "a second price in dollars, above or below target and within the same range; it needs target. The answer then has between",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_volatility_chart",
+      "description": "Shows one ticker's market-implied volatility as a chart, drawn as the Volatility panel of the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot a ticker's implied volatility, expected move or price range. Charts: cone (default: the recent closes and the implied 68% and 95% price ranges for the next 21 sessions), track (the 21-session implied volatility against the volatility that followed), range-held (whether past 68% ranges held), rank (where today's implied volatility sits in its recent range) and term (implied volatility by expiry, with the put and call skew). Returns the implied volatility for the next 5 and 21 sessions and at 30 days, the 21-session price ranges, the percentile and the IV rank against at most the last 92 sessions, not 52 weeks, how often past 68% ranges held and the link to the ticker's page. Volatilities are yearly fractions, so 0.25 is 25%. For the term structure and history as numbers use get_volatility.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "chart": {
+            "description": "cone (default), track, range-held, rank or term",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_watchlist",
+      "description": "Shows one of the caller's watchlists, up to 100 tickers at once, as a card with one line per ticker, in apps that display Owl Mastery charts: the close against put support, the HVL and call resistance, the tickers nearest a level first. It answers \"how is my watchlist doing\", \"which of my stocks are close to a gamma level\" and requests to see a list. Without watchlist it is Favorites. Returns for every ticker the close (dollars), changePct and weekPct (the last session's and the week's move in percent, so -1.5 is -1.5%; the week can start on another session for some, which weekFrom dates), putSupport, hvl and callResistance (dollars), their distances in percent of the close (positive for a level above it), regime (positive above the HVL, negative below it, at when equal), the nearest level, near (that level is within 1% of the close) and outside (closed below put support or above call resistance), with counts over the list. Tickers with older data, without levels or without a quote come last. A missing number is null, never 0. staleGamma marks levels older than the close, quoteDate dates a close older than date, and split true is a stock split after the levels, which are then null. get_ticker_levels has more on 10 tickers per call, list_watchlists names the lists and screen_tickers screens one.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "watchlist": {
+            "description": "one of the caller's lists, by the id or name list_watchlists returns; a text that is one list's id and another's name is refused, and id:4 always means the id 4; without it the list is Favorites, also when get_preferences names a saved list, which id:<its id> picks",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "update_preferences",
+      "description": "Saves how every connected AI app answers this user, for a user who asks for it: suggestions or follow-up questions off or on (\"stop suggesting\"), charts off or on, shorter, longer, simpler or expert answers, how far ahead odds and expected moves look, the default list, or everything back to default. A field left out keeps its value. Never changes market data or a list's tickers. Returns every saved preference and a message for the user.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "answerLength": {
+            "description": "short, full, or default to leave it to the app",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "charts": {
+            "description": "on or off",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lookAhead": {
+            "description": "5 (a week), 10 or 21 (a month) sessions, or 0 to leave it to the app",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "reset": {
+            "description": "true, alone, sets everything back to default",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "description": "on or off",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "watchlist": {
+            "description": "the default list: one of the user's lists by id or name, id:4 for the id 4, or none",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wording": {
+            "description": "plain, expert, or default to leave it to the app",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

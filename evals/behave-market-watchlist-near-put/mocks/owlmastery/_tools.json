@@ -2,58 +2,62 @@
   "tools": [
     {
       "name": "list_watchlists",
-      "description": "The caller's own watchlists, Favorites first. Use it when the user says \"my watchlist\", \"my favorites\" or \"my portfolio\", then pass the symbols to get_ticker_levels for more than the close, or the list's id or name to screen_tickers to screen it. Returns each list with its id, name and tickers in the caller's order, and each ticker's latest close (dollars) and changePct (percent, so -1.5 means -1.5%). With watchlist, an id or a name, it returns that list alone. When the lists together hold more than 300 tickers, a call without watchlist answers an error that names each list with its ticker count. A list can be empty, and a user who never opened Owl Mastery's lists has none. A ticker with no quote yet has null close and changePct and no date.",
+      "description": "The caller's own watchlists, Favorites first. It answers \"my watchlist\", \"my favorites\" and \"my portfolio\". get_ticker_levels has more than the close, 10 tickers per call, and screen_tickers screens a list by its id or name. Returns each list with its id, name and tickers in the caller's order, and each ticker's latest close (dollars) and changePct (percent, so -1.5 means -1.5%). With watchlist, an id or a name, it returns that list alone. When the lists together hold more than 300 tickers, a call without watchlist answers an error that names each list with its ticker count. A list can be empty, and a user who never opened Owl Mastery's lists has none. A ticker with no quote yet has null close and changePct and no date.",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
           "watchlist": {
-            "type": "string",
-            "description": "one list, by its id or name from an earlier answer; leave it out for every list"
+            "description": "one list, by its id or name from an earlier answer; a text that is one list's id and another's name is refused, and id:4 always means the id 4; leave it out for every list",
+            "type": "string"
           }
         },
-        "additionalProperties": false
+        "type": "object"
       }
     },
     {
       "name": "screen_tickers",
-      "description": "Lists the stocks and indexes on one of the site's daily screens (owlmastery.com/stocks/screens) on the latest session, optionally within one GICS sector or one of the caller's watchlists (watchlist), and optionally only those on up to 2 more screens too (also). Use it for \"which stocks are in negative gamma\", \"what is oversold\", \"which stocks closed below their put wall\", \"which stocks are the most volatile\", \"which of my stocks are near their put wall\" or \"what is oversold and in negative gamma\". The screens: negative-gamma (closed below the HVL), positive-gamma (above the HVL), below-put-support (below the put wall), above-call-resistance (above the call wall), near-hvl (within 0.5% of the HVL), rsi-oversold (RSI (14) at 30 or less), rsi-overbought (70 or more), near-52-week-high (within 3% of the 52-week high), near-put-support (at most 2% above the put wall), near-call-resistance (at most 2% below the call wall), wide-1-day-range (half the 1-day range at 3.5% of the close or more) and most-volatile (a stock, never an index, with a 20-day historical volatility of 50% or more). Returns matched, how many tickers are on the screen, out of covered, those with the data it reads, and the rows, most extreme first (limit, default 15, at most 50). A row's value is the level's distance from the close in percent, (level / close - 1) * 100, so a level below the close is negative; on the RSI and 52-week screens it is the RSI or the percent from the 52-week high, on wide-1-day-range half the 1-day range in percent of the close, (high - low) / 2 / close * 100, and on most-volatile the 20-day historical volatility in percent a year (50 is 50%, not the fraction the volatility tools answer). With also, matched and covered count the tickers every named screen picks and covers, and a row's value, level and place are the first screen's. A row's quoteDate and gammaDate are the sessions its close and its gamma levels are from; a ticker without a bar or levels for asOf stays on the screen with its older ones, and staleQuotes and staleGamma count those among covered. A screen describes options positioning or momentum, not a forecast. For a ticker you can name use get_ticker_levels.",
+      "description": "Lists the stocks and indexes on one daily screen on the latest session, optionally within one GICS sector or one of the caller's lists (watchlist), and only those on up to 2 more screens too (also). The screens: negative-gamma (closed below the HVL), positive-gamma (above the HVL), below-put-support (below the put wall), above-call-resistance (above the call wall), near-hvl (within 0.5% of the HVL), near-put-support (at most 2% above the put wall), near-call-resistance (at most 2% below the call wall), rsi-oversold (RSI (14) at 30 or less), rsi-overbought (70 or more), near-52-week-high (within 3% of the 52-week high), wide-1-day-range (half the 1-day range at 3.5% of the close or more), most-volatile (stocks only, with a 20-day historical volatility of 50% or more), and three against the session before: crossed-below-hvl and crossed-above-hvl (the close moved across the HVL) and levels-moved (the HVL or a wall moved by 5% of the close or more). Returns matched, how many tickers are on the screen, out of covered, those with the data it reads, and the rows in pages (limit, offset; nextOffset when more follow), most extreme first, on the near- screens nearest first. A row's value is the level's distance in percent of the close, negative for a level below it; on the RSI screens the RSI, on near-52-week-high the percent from the high, on wide-1-day-range half the range and on levels-moved the move, both in percent of the close, and on most-volatile the 20-day historical volatility in percent a year (50 is 50%, not the fraction the volatility tools answer). With also, matched and covered count the tickers every named screen picks and covers; value, level and place are the first screen's, and the row's also has the others'. A ticker without a bar or levels for asOf stays on with its older ones (quoteDate, gammaDate; counted in staleQuotes and staleGamma), but not on the last three screens. A screen describes positioning or momentum, not a forecast. For a named ticker use get_ticker_levels.",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "screen": {
-            "type": "string",
-            "description": "the screen: negative-gamma, positive-gamma, below-put-support, above-call-resistance, near-hvl, rsi-oversold, rsi-overbought, near-52-week-high, near-put-support, near-call-resistance, wide-1-day-range or most-volatile"
-          },
-          "sector": {
-            "type": "string",
-            "description": "a GICS sector, in any case, such as Energy or Information Technology; leave it out to screen every ticker"
-          },
-          "watchlist": {
-            "type": "string",
-            "description": "one of the caller's lists, by the id or name list_watchlists returns; the screen then covers only its tickers"
-          },
           "also": {
-            "type": [
-              "null",
-              "array"
-            ],
+            "description": "up to 2 more screens every row must also be on, such as [\"rsi-oversold\"]; rows keep the first screen's value, level and order, and their also has the figure of each of these",
             "items": {
               "type": "string"
             },
-            "description": "up to 2 more screens every row must also be on, such as [\"rsi-oversold\"]; rows keep the first screen's value, level and order"
+            "type": [
+              "null",
+              "array"
+            ]
           },
           "limit": {
+            "description": "how many rows to return, 1 to 50, default 15",
             "type": [
               "null",
               "integer"
-            ],
-            "description": "how many rows to return, 1 to 50, default 15"
+            ]
+          },
+          "offset": {
+            "description": "how many rows to skip, 0 or more, default 0; pass nextOffset from the last answer to read the next page",
+            "type": "integer"
+          },
+          "screen": {
+            "description": "the screen: negative-gamma, positive-gamma, below-put-support, above-call-resistance, near-hvl, rsi-oversold, rsi-overbought, near-52-week-high, near-put-support, near-call-resistance, wide-1-day-range, most-volatile, crossed-below-hvl, crossed-above-hvl or levels-moved",
+            "type": "string"
+          },
+          "sector": {
+            "description": "a GICS sector, in any case, such as Energy or Information Technology; leave it out to screen every ticker",
+            "type": "string"
+          },
+          "watchlist": {
+            "description": "one of the caller's lists, by the id or name list_watchlists returns; the screen then covers only its tickers; a text that is one list's id and another's name is refused, and id:4 always means the id 4",
+            "type": "string"
           }
         },
         "required": [
           "screen"
         ],
-        "additionalProperties": false
+        "type": "object"
       }
     }
   ]

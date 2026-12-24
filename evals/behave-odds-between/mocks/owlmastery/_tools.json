@@ -2,44 +2,44 @@
   "tools": [
     {
       "name": "show_probability",
-      "description": "Opens the Probability explorer of owlmastery.com for one ticker, in apps that display Owl Mastery charts: a 3D surface of where the price could close on each of the next 21 sessions, the odds of a target price on a session, and the price distribution of that session, all from the options market's implied volatility. It answers questions about the odds or probability of a ticker reaching a price, its expected range or distribution, and requests to explore probabilities. Returns the last close, the implied volatility for the next 5 and 21 sessions, the 68% price range on a session, the odds that the close on that session is above and below a target, and the odds that the price touches the target at any time up to that close, with the link to the explorer, which is all an app that draws no chart shows. The optional target (a price in dollars, within the range the explorer shows around the close) and the session (sessions, 1 to 21 ahead, or its date) pick the odds asked for, and the 68% range is for that session; without them the session is the 21st and the target is about 5% over the close. Add targetTo for the odds that the close lies between two prices. The touch odds answer whether the price reaches a target by then, the above and below odds where it closes. The explorer opens on the target and session asked. Volatilities are yearly fractions, so 0.25 is 25%. Log-normal, no drift. For the numbers alone use get_volatility.",
+      "description": "Opens owlmastery.com's Probability explorer for one ticker (in apps showing Owl Mastery charts): a 3D close-price surface over the next 21 sessions, target-price odds and price distribution for a session, from options-implied volatility. Use for odds or probability of reaching a price, expected range or distribution, or exploring probabilities. Returns last close, 5- and 21-session implied volatility, the session's 68% price range, odds of closing above and below target, odds of touching target anytime up to that close, and explorer link. Optional target (dollars, within the explorer's range around close) and session (sessions, 1 to 21 ahead, or date) set those odds and 68% range; defaults are session 21 and target about 5% over close. Add targetTo for the odds that the close lies between two prices. The touch odds answer whether the price reaches a target by then, the above and below odds where it closes. Odds are 0 to 1: 0.0001 stands for anything smaller and 0.9999 for anything larger. Volatilities are yearly fractions, so 0.25 is 25%. Log-normal, no drift. For the term structure, the history and the 95% ranges use get_volatility, which has no odds.",
       "inputSchema": {
-        "type": "object",
+        "additionalProperties": false,
         "properties": {
-          "symbol": {
-            "type": "string",
-            "description": "a ticker symbol, case does not matter, such as AAPL; find one with search_tickers"
-          },
-          "target": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "description": "the price in dollars to state the odds for; it must lie within the range the explorer shows around the close, which an error names. Leave it out for a price about 5% over the close"
-          },
-          "targetTo": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "description": "a second price in dollars, within the same range as target, which it needs, above or below it; the answer then has between"
+          "date": {
+            "description": "the session the odds are for, YYYY-MM-DD, instead of sessions, never with it: one of the next 21 trading days. A weekend or a holiday is refused, with the sessions around it",
+            "type": "string"
           },
           "sessions": {
+            "description": "how many sessions ahead the odds are for, 1 to 21; 21 (default) is the last session the explorer shows",
             "type": [
               "null",
               "integer"
-            ],
-            "description": "how many sessions ahead the odds are for, 1 to 21; 21 (default) is the last session the explorer shows"
+            ]
           },
-          "date": {
-            "type": "string",
-            "description": "the session the odds are for, YYYY-MM-DD, instead of sessions, never with it: one of the next 21 trading days. A weekend or a holiday is refused, with the sessions around it"
+          "symbol": {
+            "description": "a ticker symbol, case does not matter, such as AAPL",
+            "type": "string"
+          },
+          "target": {
+            "description": "the price in dollars to state the odds for; it must lie within the range the explorer shows around the close, which an error names. Leave it out for a price about 5% over the close",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "targetTo": {
+            "description": "a second price in dollars, above or below target and within the same range; it needs target. The answer then has between",
+            "type": [
+              "null",
+              "number"
+            ]
           }
         },
         "required": [
           "symbol"
         ],
-        "additionalProperties": false
+        "type": "object"
       }
     }
   ]

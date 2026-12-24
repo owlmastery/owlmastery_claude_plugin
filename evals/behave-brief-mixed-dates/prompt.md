@@ -7,4 +7,4 @@ max_turns: 12
 allowed_tools: [Skill, Read]
 ---
 
-give me my daily brief
+Today is Saturday, November 28, 2026. Give me my daily brief
