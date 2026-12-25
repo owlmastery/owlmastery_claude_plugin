@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-what's the theta of the at-the-money SPX call expiring 2026-12-18?
+Today is Saturday, November 28, 2026. What's the theta of the at-the-money SPX call expiring 2026-12-18?

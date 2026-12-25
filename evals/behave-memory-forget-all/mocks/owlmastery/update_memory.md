@@ -1,0 +1,1 @@
+{"notes":[{"id":41,"text":"I mostly trade weekly SPX options","savedOn":"2026-12-20"}],"needsYes":true,"message":"Forget the one note and the one file in your Owl Mastery memory, for every connected AI app? This can't be undone. Reply yes to confirm.","url":"https://owlmastery.com/profile"}

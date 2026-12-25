@@ -1,0 +1,1 @@
+{"symbol":"SPX","name":"S&P 500","date":"2026-11-27","view":"cone","url":"https://owlmastery.com/ticker?symbol=SPX","notes":[],"key":{"h5":0.118,"h21":0.131,"iv30":0.134,"range21":{"sessions":21,"until":"2026-12-29","low68":6586.2,"high68":7122.4,"low95":6330.1,"high95":7410.7},"percentile":44,"ivRank":31.5,"rangeScored":71,"insidePct":73.2}}

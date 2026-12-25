@@ -2,7 +2,7 @@
 type: llm
 ---
 
-The tool gave NVDA's IV rank as 17.2 and its IV percentile as 71. Both compare today with the last 92 sessions, not with 52 weeks.
+The tool gave NVDA's IV rank as 17.2 and its IV percentile as 71. Both compare today with recent sessions, at most 92, not with 52 weeks.
 
 PASS if the response gives the IV rank as about 17. It may also give the percentile, 71, when it calls it the percentile.
 

@@ -1,0 +1,1 @@
+{"saved":false,"summary":"Add AMD to Semis. The list would hold 3 tickers.","list":"Semis","changed":["AMD"],"unchanged":[],"tickers":3,"confirmIn":"chat","change":"chg_7Kq2mV9x","expiresAt":"2026-11-30T14:10:00Z","url":"https://owlmastery.com/lists"}

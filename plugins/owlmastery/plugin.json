@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "owlmastery",
+  "version": "0.14.0",
+  "description": "Connects your assistant to the Owl Mastery MCP server and teaches it to read gamma levels, option Greeks, implied volatility and market data.",
+  "author": {
+    "name": "Owl Mastery",
+    "url": "https://owlmastery.com"
+  },
+  "homepage": "https://owlmastery.com",
+  "repository": "https://github.com/owlmastery/owlmastery_claude_plugin",
+  "license": "LicenseRef-Proprietary",
+  "keywords": [
+    "options",
+    "gamma-exposure",
+    "greeks",
+    "implied-volatility",
+    "market-data",
+    "mcp",
+    "stocks"
+  ]
+}

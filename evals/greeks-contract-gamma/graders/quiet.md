@@ -1,8 +1,8 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:levels|market|screen|brief|learn|lists|start)"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:levels|market|screen|brief|learn|lists|start|report|memory)"'
 min: 0
 max: 0
 ---
-No other Owl Mastery skill (levels, market, screen, brief, learn, lists, start) may be invoked.
+No other Owl Mastery skill (levels, market, screen, brief, learn, lists, start, report, memory) may be invoked.

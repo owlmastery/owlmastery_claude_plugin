@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"on","suggestions":"on","url":"https://owlmastery.com/profile","message":"Everything is back to default for every AI app you connect to Owl Mastery."}

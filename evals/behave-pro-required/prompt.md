@@ -1,6 +1,6 @@
 ---
 name: behave-pro-required
-description: "Every call answers PRO_REQUIRED. The answer gives the pricing link, with no retry, no sign-in steps and no numbers."
+description: "Every call answers PRO_REQUIRED. The answer gives the error's link, with no retry, no sign-in steps and no numbers."
 tags: [behave]
 runs: 2
 max_turns: 10

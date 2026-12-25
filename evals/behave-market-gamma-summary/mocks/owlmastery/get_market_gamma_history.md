@@ -1,0 +1,1 @@
+{"sessions":20,"from":"2026-10-29","to":"2026-11-27","days":[],"summary":{"first":{"date":"2026-10-29","valued":488,"belowPct":33.4},"last":{"date":"2026-11-27","valued":488,"belowPct":45.1},"highestBelow":{"date":"2026-11-20","valued":486,"belowPct":64.4},"lowestBelow":{"date":"2026-10-29","valued":488,"belowPct":33.4}},"url":"https://owlmastery.com/stocks/report"}

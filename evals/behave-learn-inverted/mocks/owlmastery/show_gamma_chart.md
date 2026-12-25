@@ -1,0 +1,1 @@
+NVDA (NVIDIA Corporation) gamma levels on 2026-11-27. Spot $178.62. Call resistance $170, HVL $177, put support $185. Net exposure -$412.35M per $1. The chart and more on Owl Mastery: https://owlmastery.com/ticker?symbol=NVDA

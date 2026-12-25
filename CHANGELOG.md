@@ -1,5 +1,20 @@
 # Changelog
 
+Older versions are in the commit history.
+
+## 0.14.0 (2026-12-25)
+
+- At most three suggested questions, each on a fact of the answer: reply with 1, 2 or 3. None names an ETF, earnings, news or a trade, and none follows a request for trade advice.
+- New answers: whether the price crossed the HVL or the HVL moved over the price, put support at or above call resistance, which then do not work as walls, how often a wall held, what changed in the Greeks since a date, and the names at a 52-week high or low.
+- `learn` has a learning path: five basics on one ticker, then a quiz. `start` answers "status".
+- Only `config` saves your settings, and only `memory` and `report` your notes and files, without a prompt for the save. In any other skill Claude Code asks first.
+- When the server says to wait a minute, the skills pass that on.
+- The skills share one set of steps to connect.
+- The odds of touching a price come only from the server's own figure, never from a rule of thumb.
+- `levels`, `greeks`, `market` and `screen` are shorter, so they cost fewer tokens.
+- Installs in GitHub Copilot CLI too. Its sign-in on owlmastery.com and its cards are not confirmed yet.
+- On an older server, the skills use what it has or say what is not there yet.
+
 ## 0.13.2 (2026-12-24)
 
 - New skill `/owlmastery:report`: say once what your report has, such as "I always want a report with SPX and NDX against their levels, my Semis list and the biggest movers". From then on "give me my report" writes it with the latest data, in any AI app you connect. Say "add…" or "leave out…" to change it.

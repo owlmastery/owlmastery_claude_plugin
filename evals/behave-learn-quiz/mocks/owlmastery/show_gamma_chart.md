@@ -1,0 +1,1 @@
+SPX (S&P 500) gamma levels on 2026-11-27. Spot $6,849.09. Call resistance $7,000, HVL $6,800, put support $6,700. Net exposure $4.12B per $1. The chart and more on Owl Mastery: https://owlmastery.com/ticker?symbol=SPX

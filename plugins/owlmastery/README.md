@@ -2,6 +2,8 @@
 
 This plugin connects Claude to the Owl Mastery MCP server: daily gamma levels, option Greeks, implied volatility and market data for US stocks and the indexes SPX, NDX, RUT and VIX, not ETFs. Eleven skills teach Claude to use it.
 
+Install it with `/plugin install owlmastery --marketplace owlmastery/owlmastery_claude_plugin` (Claude Code 2.1.275 or later; before that, add the marketplace first). To update, run `claude plugin marketplace update owlmastery`, then `claude plugin update owlmastery@owlmastery`, and then `/reload-plugins` or a new session.
+
 You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI apps. Sign in once: run `/mcp`, select `owlmastery` and choose **Authenticate**, or just ask a question and follow the sign-in link. The connection reads data and your watchlists, and saves your answer settings, notes and files when you ask. It can change your lists only if you tick the box for it when you allow it, and it asks you to confirm each change.
 
 ## Ask things like
@@ -14,8 +16,7 @@ You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI
 - "What is NVDA's IV rank?"
 - "What is SPX's vanna exposure, and what would dealers trade if volatility falls?"
 - "Which strikes hold the most gamma in SPX?"
-- "What are the theta and vega of NVDA's at-the-money options next month?" or "How does its vega change by expiry?"
-- "What is the implied volatility and open interest of the NVDA January 200 calls?"
+- "What are the theta, vega, implied volatility and open interest of NVDA's at-the-money options next month?" or "How does its vega change by expiry?"
 - "Which stocks closed below their put wall today?" or "Any oversold names in Energy?"
 - "Which stocks are just above their put wall?"
 - "How did the market and the sectors do this week?"
@@ -23,31 +24,33 @@ You need an Owl Mastery account, with Pro when owlmastery.com requires it for AI
 - "Give me my daily brief." or "Write my weekly wrap-up."
 - "How can I get my brief every morning?"
 - "How is my Semis list sitting against its levels?"
-- "Teach me what vanna is, using AAPL." or "What is HVL?"
-- "What can Owl Mastery do?"
+- "What changed in SPX's gamma since last Friday?"
+- "How often did AAPL's call resistance hold?"
+- "Teach me what vanna is, using AAPL." or "Teach me the basics, as a learning path."
+- "What can Owl Mastery do?" or "What is the status of Owl Mastery?"
 
 ## Skills
 
 | Skill | What it does |
 | --- | --- |
 | `levels` | One ticker or up to 10: levels, regime, 1-day range, implied volatility, IV rank, the odds of touching a price or of a close above, below or between prices, gamma history, with charts in apps that draw them. |
-| `greeks` | One to three tickers: vanna, charm, delta, speed, zomma and color exposure with their change and over past sessions, gamma, vanna and charm also by strike and expiry, and the price, implied volatility, open interest and Greeks of single option contracts, or one Greek by expiry. |
+| `greeks` | One to three tickers: vanna, charm, delta, speed, zomma and color exposure with their change and over past sessions, gamma, vanna and charm also by strike and expiry, and the price, implied volatility, open interest and Greeks of single option contracts, or one Greek by expiry. Also open interest by strike, the put/call ratio, max pain and exposure charts. |
 | `market` | Breadth, indexes, movers, sectors and your own watchlists, with their tickers' levels, the nearest to one first, or the ones that meet a condition. |
 | `screen` | The stocks on a daily screen, such as negative gamma, near put support, RSI oversold or the most volatile, or on two or three of them at once, and how much of the market is in negative gamma. |
 | `brief` | One brief of the last session or the past week: SPX and NDX against their levels, the market, its gamma, the sectors and your watchlists. It takes the list you name, your default or your only list, else it asks which. It also gives you a text for a scheduled task. |
 | `lists` | Creates or renames a watchlist, or adds or removes tickers. It previews each change and saves it only after you confirm, on a connection you allowed that for. To delete or reorder a list, it links the page that does. |
-| `learn` | Explains a term in Owl Mastery's own words, with a real ticker as the example and a link to its guide, or teaches it with a lesson or a quiz of three questions. |
+| `learn` | Explains a term in Owl Mastery's own words, with a real ticker as the example and a link to its guide, or teaches it with a lesson or a quiz of three questions. A learning path covers the five basics on one ticker, with a quiz. |
 | `config` | Shows your answer settings and changes the one you pick. It runs only when you type `/owlmastery:config`. |
 | `report` | Writes the report you described once ("I always want a report with SPX and NDX against their levels, my Semis list and the biggest movers"), with the latest data, each time you ask for "my report". |
 | `memory` | Keeps short notes about your trading and longer files, such as a checklist, in your Owl Mastery account, where every AI app you connect reads them. It lists them, changes one or forgets them. |
-| `start` | A short tour for a new user: checks the sign-in, says what the data is, and shows one example and three questions to try. |
+| `start` | A short tour for a new user: checks the sign-in, says what the data is, and shows one example and three questions to try. Ask for the status to see the plugin's version, the date of the data and what the connection may change. |
 
 **Your settings.** Suggested next questions, charts on or off, short or full answers, plain or expert words, how far ahead odds look, and a default list. Change them with `/owlmastery:config`, by asking in the chat ("stop suggesting"), or under **Answers in AI apps** on your Owl Mastery profile page. They are saved in your account, so every connected app follows them. What you ask in the chat comes first.
 
 **Your memory.** Every AI app you connect can read what you saved: short notes about your trading, and longer files such as what goes in your report. Say "remember that…", "I always want a report with…" or "what does Owl Mastery remember about me?", or type `/owlmastery:memory`, or open **Memory in AI apps** on your Owl Mastery profile page. Files can sit in folders and point to each other, and a chat opens one only when it needs it. This memory is in your account, apart from the memory of Claude, ChatGPT or Codex.
 
-In a terminal no chart is drawn: the answer has the numbers and the link. A plugin update can be out before the server has what it uses. Until then the skills use what the server has, or say what is not there yet.
+In a terminal no chart is drawn: the answer has the numbers and the link. Signed out, a ticker's link opens its public page, and the links to lists and explorers ask you to sign in. A plugin update can be out before the server has what it uses. Until then the skills use what the server has, or say what is not there yet.
 
-Every figure comes from one daily snapshot, computed after the US close, and every answer links to a page on owlmastery.com. The data is educational information, not investment advice.
+The figures come from daily snapshots, computed after the US close, and carry their dates. Answers link to owlmastery.com. The data is educational information, not investment advice.
 
 Support: https://owlmastery.com/connect. Privacy: https://owlmastery.com/privacy. Terms: https://owlmastery.com/terms.

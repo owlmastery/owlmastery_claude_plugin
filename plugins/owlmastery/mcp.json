@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "owlmastery": {
+      "type": "streamable-http",
+      "url": "https://owlmastery.com/mcp",
+      "headers": { "X-OwlMastery-Plugin": "copilot/0.14.0" }
+    }
+  }
+}
