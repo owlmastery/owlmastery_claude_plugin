@@ -24,6 +24,7 @@ Folders `behave-*`. They answer from mocked tools in each case's `mocks/` folder
 - **Levels:** a level that moved over the price told apart from a price that crossed it, in one ticker and in a screen, where the price crossings come first.
 - **Greeks and volatility:** each Greek with its unit and sign, no Greek the server does not hold, no answer for another contract, date or period than the one asked, the old and new levels when gamma is compared with a date, and IV rank apart from IV percentile.
 - **Lists and screens:** a watchlist screened in one call and by its id, a cut list named as cut, and the next page of a sector or a screen.
+- **Cards:** one call for the movers of the market, a screen or a comparison, with no second tool for the same rows.
 - **Briefs:** a complete brief, and a scheduled one that asks nothing.
 - **Suggested questions:** three when they are on, in a terminal also when the card has them.
 - **Saving:** no list saved without a yes, no note or file saved that the user did not ask for, and a wish on how to answer saved as a setting, not as a note.

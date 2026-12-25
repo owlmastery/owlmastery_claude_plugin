@@ -1,6 +1,6 @@
 # MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0 or 0.15.0, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0 or 0.16.0, proposed, and not proposed.
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
@@ -105,6 +105,15 @@ The server went live before the plugin, on 2026-12-25.
 - **`draft_support_ticket`** fills in a ticket to Owl Mastery Support and answers it as it would be sent, in `preview`, with a `draft` code. It stores and sends nothing.
 - **`send_support_ticket`** takes the same `kind`, `subject`, `details` and `symbol` with that code, and refuses any other text. The code holds until the end of the next day (UTC), and the same draft sent twice makes one ticket. Its `url` opens the ticket on owlmastery.com. Without the two tools, the `support` skill writes the text in the chat and names **Support** in the user menu.
 - **`search_tickers`:** `note` says what to do when nothing matches.
+
+## With plugin 0.16.0
+
+The server goes live before the plugin.
+
+- **`show_market`** takes every range from `1d` to `5y`, `view` (`movers`, `sectors`, `map`, `gamma` or `brief`), and `watchlist` or `myLists`. Its key also has the indexes and up to ten `gainers` and `losers`, each with its `context`: the side of the HVL, a crossing and what moved, a close beyond a wall, and a 52-week high or low. Without them, the skills read `get_market_overview` beside it.
+- **`show_screen`** draws the first 15 rows of a daily screen or a volatility ranking. Without it, `screen_tickers` and `screen_volatility`.
+- **`show_comparison`** draws two to six tickers side by side. Without it, `get_ticker_levels` and `compare_volatility`.
+- **`get_market_card`** serves the market card's range and list buttons. The model does not see it.
 
 ## Proposed
 

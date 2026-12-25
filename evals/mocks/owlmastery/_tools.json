@@ -74,7 +74,7 @@
     },
     {
       "name": "compare_volatility",
-      "description": "Compares latest-session implied volatility for 1 to 10 tickers (symbols) or all tickers in a caller's watchlist, one row each, once: a symbol the data lacks is in notFound, a ticker without a usable implied volatility in noVolatility. Answers which has the larger expected move, or implied volatility higher against its own past (percentile, ivRank), which does not say its options are mispriced. Returns 5- and 21-session and 30-calendar-day implied volatility (iv30, not the Greeks tools' iv30), 25-delta put and call, implied 68% up/down moves over 1, 5, 10 and 21 sessions as % of close (move1Pct to move21Pct: half the range), where the 21-session implied volatility ranks against at most the ticker's last 92 sessions, not 52 weeks (percentile, ivRank) and the volatility of the past 21 sessions. Volatilities are yearly fractions, so 0.25 is 25%; fields named Pct are percents. Rows keep the order asked, or the list's. To rank the whole market use screen_volatility. For one ticker's price ranges, term structure and history use get_volatility.",
+      "description": "Compares the latest implied volatility of 1 to 10 tickers (symbols) or all tickers in a caller's watchlist, one row each, once: a symbol the data lacks is in notFound, a ticker without a usable implied volatility in noVolatility. Answers which has the larger expected move, or implied volatility higher against its own past (percentile, ivRank), which does not say its options are mispriced. Returns 5- and 21-session and 30-calendar-day implied volatility (iv30, not the Greeks tools' iv30), 25-delta put and call, implied 68% up/down moves over 1, 5, 10 and 21 sessions as % of close (move1Pct to move21Pct: half the range), where the 21-session implied volatility ranks against at most the ticker's last 92 sessions, not 52 weeks (percentile, ivRank) and the volatility of the past 21 sessions. Volatilities are yearly fractions, so 0.25 is 25%; fields named Pct are percents. Rows keep the order asked, or the list's. To rank the whole market use screen_volatility. For one ticker's price ranges, term structure and history use get_volatility.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -350,7 +350,7 @@
     },
     {
       "name": "get_market_overview",
-      "description": "The market over one range, as the Overview page shows it. Use it for \"how did the market do today or this week\" and to find the biggest movers. Returns the breadth (how many stocks rose, fell or stayed flat, indexes left out), the indexes' moves, the top gainers and the top losers (limit of each, default 10, at most 25), and on 1d how many stocks reached a 52-week high or low, with their symbols (at most 50 each). Moves run from the close of the range's first session to the latest close, so 1d is the last session. changePct is in percent, so -1.5 means -1.5%, and close and fromClose are dollars. get_ticker_levels has more on the movers, 10 per call. For the sectors behind the move use get_sectors.",
+      "description": "The market over one range, as the Overview page shows it. To show the user the movers or how the market did, use show_market, which has the first 10 of each. This tool has up to 25 of each and the symbols at a 52-week high or low. Returns the breadth (how many stocks rose, fell or stayed flat, indexes left out), the indexes' moves, the top gainers and the top losers (limit of each, default 10, at most 25), and on 1d how many stocks reached a 52-week high or low, with their symbols (at most 50 each). Moves run from the close of the range's first session to the latest close, so 1d is the last session. changePct is in percent, so -1.5 means -1.5%, and close and fromClose are dollars. get_ticker_levels has more on the movers, 10 per call. For the sectors behind the move use get_sectors.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -407,7 +407,7 @@
     },
     {
       "name": "get_sectors",
-      "description": "Every GICS sector's move over one range, best first: stock count, stocks up (up), down (down), and equal-weight average % change (avgPct). Pass sector (spelled as returned, any case) to also get its stocks and moves, best first (limit, default 100, max 200). When more stocks follow, stocksLeft counts them and nextOffset is the offset for the next call. changePct is percent (-1.5 = -1.5%). Without sector, stocks is empty. An unknown sector is an error that names the valid ones.",
+      "description": "Every GICS sector's move over one range, best first: stock count, stocks up (up), down (down), and equal-weight average % change (avgPct). Pass sector (spelled as returned, any case) to also get its stocks and moves, best first (limit, default 100, max 200). When more stocks follow, stocksLeft counts them and nextOffset is the offset for the next call. changePct is percent (-1.5 = -1.5%). Without sector, stocks is empty. An unknown sector is an error that names the valid ones. To show the user the sectors or a heat map, use show_market with view sectors or map.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -436,7 +436,7 @@
     },
     {
       "name": "get_ticker_levels",
-      "description": "The latest session of 1 to 10 tickers: quote, sector, daily stats, performance per range (1w to 5y), four signals and the gamma levels, with those of the valued day before (gamma.prior). Answers \"how is AAPL doing\" and compares tickers; send a watchlist or the movers 10 at a time. parts picks any of levels (gamma), performance and signals; leave it out for all three. A part not asked for is absent. Prices are dollars, volume is shares, changePct and performance pct are percents (-1.5 is -1.5%). Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. Gamma levels are dollars: the strikes callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; closest to other sites' gamma flip, which they may compute differently) and gammaWall (as a rule the same strike as callResistance, so no second confirmation), oneDayMin and oneDayMax (the 1-day range at the 30-day implied volatility), and topStrikes, up to ten strikes ranked by the size of net gamma exposure times net delta exposure, five inside the 1-day range first. gamma.total sums all strikes in dealer delta dollars per $1 underlying move (calls positive, puts negative); null, not 0, with levels but no strike data. gamma.regime is positive (close > HVL), negative (< HVL) or at (= HVL): where the close sits, not the sign of gamma.total. gamma.distances is each level's % distance from the close (positive above). gamma.stale: gamma.date is before the quote's. gamma.marks: weak levels, which notes explain. Compare gamma.prior's close and levels with the newest only when its split is false. gamma null: no gamma data. A symbol the data lacks is in notFound: check it with search_tickers. For price history use show_price_chart, for gamma by strike get_gamma_exposure, for implied volatility get_volatility.",
+      "description": "The latest session of 1 to 10 tickers: quote, sector, daily stats, performance per range (1w to 5y), four signals and the gamma levels, with those of the valued day before (gamma.prior). Answers \"how is AAPL doing\" and compares tickers; send a watchlist or the movers 10 at a time. parts picks any of levels (gamma), performance and signals; omit it for all three. Others are absent. Prices are dollars, volume is shares, changePct and performance pct are percents (-1.5 is -1.5%). Signals: rsi is 0 to 100; sma50 is the percent the close sits above (positive) or below the 50-session average; volatility is the 20-session realized volatility in percent a year; high52 is the percent from the 52-week high, never above 0. Gamma levels are dollars: the strikes callResistance, putSupport, hvl (the high volatility level: the strike where the running sum of net exposure, from the lowest strike up, is lowest; closest to other sites' gamma flip, which they may compute differently) and gammaWall (as a rule the same strike as callResistance, so no second confirmation), oneDayMin and oneDayMax (the 1-day range at the 30-day implied volatility), and topStrikes (up to 10: up to 5 in the 1-day range first, then the rest, each ranked by the size of net gamma times net delta exposure, not by volume). gamma.total sums all strikes in dealer delta dollars per $1 underlying move (calls positive, puts negative); null, not 0, with levels but no strike data. gamma.regime is positive (close > HVL), negative (< HVL) or at (= HVL): where the close sits, not the sign of gamma.total. gamma.distances is each level's % distance from the close (positive above). gamma.stale: gamma.date is before the quote's. gamma.marks: weak levels, which notes explain. Compare gamma.prior's close and levels with the newest only when its split is false. gamma null: no gamma data. A symbol the data lacks is in notFound: check it with search_tickers. For price history use show_price_chart, for gamma by strike get_gamma_exposure, for implied volatility get_volatility.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -666,6 +666,33 @@
       }
     },
     {
+      "name": "show_comparison",
+      "description": "Shows 2 to 6 tickers side by side as a card, in apps that display Owl Mastery charts: the move of each in percent from the same first session, as lines on one scale, and a table. Use it for \"NVDA vs AMD\", \"compare these stocks\", \"which did better this quarter\" and an index beside a stock. range is 3m (default), 1m, 6m, ytd or 1y, of daily closes. Returns for each ticker the close (dollars), changePct (the last session), movePct (over range), iv30Pct (implied volatility at 30 days) and hv20Pct (the volatility of the last 20 sessions), both in percent a year here, ivRank (0 to 100 against at most its last 92 sessions, not 52 weeks), put support, the HVL and call resistance (dollars) with their session, and side (above, below or at the HVL). from and to are the first and the last session that every ticker has. A split is already in the closes; levels from before one are null. Null is missing, never 0. Where the app draws the card, add two or three sentences and do not repeat its rows as a table; elsewhere give the rows, which the text has. For one ticker use show_price_chart, for the volatility of up to 10 tickers or a list compare_volatility, for their signals get_ticker_levels. It compares what happened, and says nothing of what comes next.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "3m (default), 1m, 6m, ytd or 1y",
+            "type": "string"
+          },
+          "symbols": {
+            "description": "2 to 6 different ticker symbols, case does not matter, such as [\"NVDA\",\"AMD\"]; an index such as SPX can be one",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "show_gamma_chart",
       "description": "Shows one ticker's gamma exposure by strike as a chart, drawn as the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot gamma, GEX or the gamma levels of a ticker. Views: key-levels (default: the bars with call resistance, the HVL and put support marked), by-strike (net exposure per strike), regime (the exposure profile, shaded above and below the HVL), calls-puts (call and put exposure, with net as a line) and change (the latest session against the previous valued one). The chart draws the strikes within 10% of the ticker's latest close. Returns the spot price (the close of spotDate, which can differ from date), the three levels, the total exposure over every strike (null, which does not mean 0, without strike data) and the link to the ticker's page. Exposure is dollars of dealer delta per $1 move in the underlying. For the numbers per strike or per expiry use get_gamma_exposure.",
       "inputSchema": {
@@ -748,12 +775,24 @@
     },
     {
       "name": "show_market",
-      "description": "Shows the US market of the latest session or of the week as a card with one line per GICS sector, in apps that display Owl Mastery charts: each sector's average move, and the share of its tickers that closed above and below their HVL. It answers \"how did the market do today\", \"how was the week\" and requests to see the market or its sectors. Returns the breadth (how many ranked stocks rose, fell and stayed flat over range, no indexes), each sector's ranked stocks, how many rose and fell and avgPct (their equal-weight average move in percent, so -1.5 is -1.5%), and the counts against the gamma levels: of withGamma, the stocks and indexes with an HVL, how many closed above, below and at it, for the market and each sector (abovePct and belowPct are 0 to 100), and for the market alone aboveCall (above call resistance), belowPut (below put support), inverted (put support at or above call resistance, in the other counts too), staleQuotes and staleGamma (an older close, older levels). The gamma counts are always of gamma.date, the latest session, also on 1w. spxFrom is where SPX's own move starts, not every ticker's or sector's. The breadth is that of get_market_overview, the sector moves those of get_sectors and the gamma counts those of get_market_gamma. The indexes, the top movers and, for a day, the 52-week highs and lows are in get_market_overview, the stocks of one sector in get_sectors, and longer ranges in both.",
+      "description": "Shows the US market as a card in apps that display Owl Mastery charts. Use it for \"top gainers\", \"biggest losers\", \"movers\", \"what moved today\", \"how did the market do\", \"how was the week\", \"sectors\", \"heat map\", \"daily brief\" and \"how did my lists do\". view is what the card opens on: movers (default: the 10 best and the 10 worst stocks), sectors, map (every stock as a tile, by sector), gamma (closes against the gamma levels) or brief (the market beside one of the user's lists). range is 1d (default) to 5y. watchlist or myLists limits every number but the indexes to the user's lists; in brief they pick the list beside the whole market. Where the app draws the card, add two or three sentences and do not repeat its rows as a table; elsewhere give the rows, which the text has. Returns the breadth (stocks that rose, fell and stayed flat, no indexes), the indexes, gainers and losers, on 1d how many stocks reached a 52-week high or low, each GICS sector's equal-weight average move (avgPct), and the counts against the gamma levels: of withGamma, the stocks and indexes with an HVL, how many closed above, below and at it, and for the market aboveCall (above call resistance), belowPut (below put support) and inverted (put support at or above call resistance). A mover's context is of the latest session, whatever the range: side of the HVL, crossed since the session before, and moved, what crossed. moved hvl means that only the HVL moved: never say the price crossed it. changePct and avgPct are percents (-1.5 is -1.5%), and a move starts at spxFrom unless its from says otherwise. For more movers use get_market_overview, for one sector's stocks get_sectors, for a screen show_screen, for one list ticker by ticker show_watchlist.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "myLists": {
+            "description": "true to limit the numbers to all the caller's lists together; not with watchlist",
+            "type": "boolean"
+          },
           "range": {
-            "description": "1d (the last session, the default) or 1w",
+            "description": "the span of the moves: 1d (the last session, the default), 1w, 2w, 1m, 3m, 6m, ytd, 1y, 3y or 5y",
+            "type": "string"
+          },
+          "view": {
+            "description": "what the card opens on: movers (default), sectors, map, gamma or brief",
+            "type": "string"
+          },
+          "watchlist": {
+            "description": "one of the caller's lists, by the id or name list_watchlists returns, to limit the numbers to; id:4 always means the id 4; not with myLists",
             "type": "string"
           }
         },
@@ -824,8 +863,40 @@
       }
     },
     {
+      "name": "show_screen",
+      "description": "Default tool for one daily screen of US stocks and indexes; opens a card of the first 15 rows (most extreme or nearest first) in apps that display Owl Mastery charts and returns the rows as text elsewhere. Use it first for \"oversold stocks\", \"stocks near a gamma level\", \"highest IV rank\" or \"biggest expected moves\". Do not also call screen_tickers or screen_volatility. The screens are those of screen_tickers: negative-gamma, positive-gamma, below-put-support, above-call-resistance, near-hvl, near-put-support, near-call-resistance, rsi-oversold (RSI at 30 or less), rsi-overbought (70 or more), near-52-week-high, wide-1-day-range, most-volatile, crossed-below-hvl, crossed-above-hvl and levels-moved; and the rankings of screen_volatility: iv-rank, implied-move and implied-vs-realized. sector or watchlist narrows it to a GICS sector or one of the user's lists. Returns matched (how many are on it) out of covered (those with its data) and for each row the close (dollars), changePct (the last session, in percent), value in unit, and where the screen reads one the gamma level. moved hvl on a crossing means that only the HVL moved past the price: never say the price broke it. stale marks a row with data of an earlier session. Where the app draws the card, write two or three sentences and do not repeat its rows as a table; elsewhere give the rows from the text. For more than 15 rows, for two screens at once (also) or for the numbers behind a row use screen_tickers or screen_volatility. A screen describes positioning, momentum or volatility, not what comes next.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "screen": {
+            "description": "the screen: negative-gamma, positive-gamma, below-put-support, above-call-resistance, near-hvl, rsi-oversold, rsi-overbought, near-52-week-high, near-put-support, near-call-resistance, wide-1-day-range, most-volatile, crossed-below-hvl, crossed-above-hvl, levels-moved, iv-rank, implied-move or implied-vs-realized",
+            "type": "string"
+          },
+          "sector": {
+            "description": "a GICS sector, in any case, such as Energy or Information Technology; leave it out for every ticker",
+            "type": "string"
+          },
+          "sessions": {
+            "description": "with implied-move only: the sessions ahead of the move, 5 or 21, default 21",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "watchlist": {
+            "description": "one of the caller's lists, by the id or name list_watchlists returns; the screen then covers only its tickers; id:4 always means the id 4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "screen"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "show_volatility_chart",
-      "description": "Shows one ticker's market-implied volatility as a chart, drawn as the Volatility panel of the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot a ticker's implied volatility, expected move or price range. Charts: cone (default: the recent closes and the implied 68% and 95% price ranges for the next 21 sessions), track (the 21-session implied volatility against the volatility that followed), range-held (whether past 68% ranges held), rank (where today's implied volatility sits in its recent range) and term (implied volatility by expiry, with the put and call skew). Returns the implied volatility for the next 5 and 21 sessions and at 30 calendar days (iv30, not the Greeks tools' iv30), the 21-session price ranges, the percentile and the IV rank against at most the last 92 sessions, not 52 weeks, how often past 68% ranges held and the link to the ticker's page. Volatilities are yearly fractions, so 0.25 is 25%. For the term structure and history as numbers use get_volatility.",
+      "description": "Shows one ticker's market-implied volatility as a chart, drawn as the Volatility panel of the Ticker page on owlmastery.com draws it, in apps that display Owl Mastery charts. It answers requests to see, chart, graph or plot a ticker's implied volatility, expected move or price range. Charts: cone (default: the recent closes and the implied 68% and 95% price ranges for the next 21 sessions), track (the 21-session implied volatility against the volatility that followed), range-held (whether past 68% ranges held), rank (where the session's implied volatility sits in its recent range) and term (implied volatility by expiry, with the put and call skew). Returns the implied volatility for the next 5 and 21 sessions and at 30 calendar days (iv30, not the Greeks tools' iv30), the 21-session price ranges, the percentile and the IV rank against at most the last 92 sessions, not 52 weeks, how often past 68% ranges held and the link to the ticker's page. Volatilities are yearly fractions, so 0.25 is 25%. For the term structure and history as numbers use get_volatility.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

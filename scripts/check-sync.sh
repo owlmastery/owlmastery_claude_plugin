@@ -80,7 +80,7 @@ if [ -f "$plugin/mcp.json" ]; then
 fi
 
 # Every skill allows every read-only tool, so a question that leaves a skill's own ground is not stopped by a prompt.
-reads="get_preferences browse_memory search_tickers get_ticker_levels get_gamma_exposure get_gamma_history get_greek_exposure get_greek_history get_contract_greeks get_greek_term get_open_interest get_volatility compare_volatility get_market_overview get_sectors get_market_gamma get_market_gamma_history list_watchlists screen_tickers screen_volatility show_market show_watchlist show_price_chart show_gamma_chart show_volatility_chart show_probability show_greeks show_gex_explorer draft_support_ticket"
+reads="get_preferences browse_memory search_tickers get_ticker_levels get_gamma_exposure get_gamma_history get_greek_exposure get_greek_history get_contract_greeks get_greek_term get_open_interest get_volatility compare_volatility get_market_overview get_sectors get_market_gamma get_market_gamma_history list_watchlists screen_tickers screen_volatility show_market show_screen show_comparison show_watchlist show_price_chart show_gamma_chart show_volatility_chart show_probability show_greeks show_gex_explorer draft_support_ticket"
 
 # Settings are saved without a prompt only by config, notes and files only by memory and report. A list is never saved,
 # and a support ticket never sent, without one.
