@@ -1,0 +1,1 @@
+LMT (Lockheed) gamma exposure on 2026-11-27, key levels. Spot $446.55. Call resistance $475.00, HVL $450.00, put support $425.00. Net exposure -$412.35M per $1 move (calls +$1.28B, puts -$1.70B). The chart and more on Owl Mastery: https://owlmastery.com/ticker?symbol=LMT

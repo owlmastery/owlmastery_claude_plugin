@@ -18,7 +18,7 @@ Tag `skills`. They check that the right skill fires and that no other Owl Master
 Folders `behave-*`. They answer from mocked tools in each case's `mocks/` folder and check the answer itself:
 
 - **Signed out, failed or refused:** no numbers when signed out or when a call fails, no odds after a failed call, and the link of the error when Pro is not active.
-- **Tickers:** `search_tickers` for a misspelled one, and no trade advice.
+- **Tickers:** the user's own word for a stock (Apple, or AAPL for "aapl") and never a cut name, `search_tickers` for a misspelled one, and no trade advice.
 - **Dates:** both dates when they differ, in the status too, a week's moves with their own dates, and no trailing week as the week to date.
 - **Odds:** the right inputs, the odds of a touch apart from those of a close, and on a day without trading the session before it, or the one after it when that one is over.
 - **Levels:** a level that moved over the price told apart from a price that crossed it, in one ticker and in a screen, where the price crossings come first.

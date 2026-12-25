@@ -1,0 +1,1 @@
+AAPL (Apple Inc.) gamma exposure on 2026-11-27, key levels. Spot $178.62. Call resistance $190.00, HVL $180.00, put support $170.00. Net exposure -$412.35M per $1 move (calls +$1.28B, puts -$1.70B). The chart and more on Owl Mastery: https://owlmastery.com/ticker?symbol=AAPL
