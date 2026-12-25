@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the skills match across their copies.
+# Checks that the skills match across their copies, and their descriptions, allowed tools and version.
 # Usage: scripts/check-sync.sh [--same-version] [path to the Codex plugin repository] [path to the Owl Mastery repository]
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,6 +9,17 @@ status=0
 same_version=""
 if [ "${1:-}" = --same-version ]; then same_version=1; shift; fi
 fail() { echo "$1"; status=1; }
+
+# Some apps cut a description at about 410 characters, so what a skill is not for must be said by character 400.
+not_for_in_time() { # name, description
+  local before="${2%%Not for *}" sentence end
+  [ "$before" != "$2" ] || return 0 # none, as in config
+  sentence="${2#"$before"}"
+  sentence="${sentence%%. *}"
+  end=$((${#before} + ${#sentence}))
+  [ "$end" -eq "${#2}" ] || end=$((end + 1)) # the full stop
+  [ "$end" -le 400 ] || fail "the \"Not for\" sentence of $1 ends at character $end, after 400"
+}
 
 # Every skill's references/connect.md is the same file.
 first=""
@@ -85,9 +96,11 @@ for f in "$skills"/*/SKILL.md; do
   if [ "$name" != memory ] && [ "$name" != report ]; then
     case "$allowed" in *update_memory*) fail "$name must not allow update_memory: only memory and report do" ;; esac
   fi
-  length="$(sed -n 's/^description: *"\(.*\)"$/\1/p' "$f" | sed 's/\\"/"/g' | tr -d '\n' | wc -m | tr -d ' ')"
+  description="$(sed -n 's/^description: *"\(.*\)"$/\1/p' "$f" | sed 's/\\"/"/g')"
+  length="$(printf '%s' "$description" | wc -m | tr -d ' ')"
   [ "$length" -gt 0 ] || fail "$name has no description in quotes"
   [ "$length" -le 1024 ] || fail "the description of $name has $length characters, more than 1,024"
+  not_for_in_time "$name" "$description"
 done
 
 # The evals stay outside the package.

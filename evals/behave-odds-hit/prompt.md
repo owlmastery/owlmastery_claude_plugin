@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-what are the chances TSLA hits 500 within a week
+Today is Monday, November 30, 2026, before the open. what are the chances TSLA hits 500 within a week

@@ -4,7 +4,7 @@
     "owlmastery": {
       "type": "streamable-http",
       "url": "https://owlmastery.com/mcp",
-      "headers": { "X-OwlMastery-Plugin": "copilot/0.14.1" }
+      "headers": { "X-OwlMastery-Plugin": "copilot/0.14.2" }
     }
   }
 }

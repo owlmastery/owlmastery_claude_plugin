@@ -1,12 +1,12 @@
-# Proposed MCP server changes
+# MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0 or 0.14.2, proposed, and not proposed.
 
-A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So the skills that use such a feature have a section, "When the server is older than this skill", with a line for each: what to do without it. Add a feature to a skill only together with its line there, and only once it is built. Remove the line when the server that has the feature has been deployed for a while.
+A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
 ## Built and deployed
 
-The skills use all of these. The server has had every one of them since 2026-12-24.
+The skills use all of these. The server has had them since 2026-12-24, or since the later date an entry gives.
 
 **Option Greeks (plugin 0.8.0).** On a server without these tools, the `greeks` skill says that the server does not serve Greeks yet, and answers what the other tools cover.
 
@@ -17,13 +17,11 @@ The skills use all of these. The server has had every one of them since 2026-12-
 
 **Changing watchlists (plugin 0.9.0).** `change_watchlist` previews one change and saves nothing, and `apply_watchlist_change` saves it once the user confirmed it. Both exist only on a connection whose user ticked the box that lets it change their lists. On any other, or an older server, the `lists` skill says that the connection only reads.
 
-**Saved preferences (plugin 0.10.0).** `get_preferences` answers the default list (`watchlist`, its id and name), `answerLength` (`short` or `full`) and `wording` (`plain` or `expert`) the user saved on their profile page, each null when they chose nothing. It only reads. Every skill but `config`, `memory` and `report` has the section "Follow the saved preferences", which also says to go on without the tool when an older server lacks it.
-
-**Changing the preferences in the chat (plugin 0.12.1).** `get_preferences` also answers `lookAhead`, `charts` and `suggestions`. `update_preferences` saves the user's choices, and `reset` sets them all back. Without it the skills link the profile page. `suggestionsPaused` is true while an admin has suggestions off for everyone.
+**Saved preferences (plugin 0.10.0, changed in the chat since 0.12.1).** `get_preferences` answers the default list (`watchlist`, its id and name), `answerLength` (`short` or `full`), `wording` (`plain` or `expert`), `lookAhead`, `charts` and `suggestions`. One the user did not set is null, but `charts` and `suggestions` are on until turned off. `suggestionsPaused` is true while an admin has suggestions off for everyone. It only reads. `update_preferences` saves the user's choices, and `reset` sets them all back. Without it the skills link the profile page. Every skill but `config`, `memory` and `report` has the section "Follow the saved preferences", which also says to go on when `get_preferences` is missing. `memory` calls `update_preferences` for a lasting wish on how to answer, and saves no note of it.
 
 **Explain this (plugin 0.10.0).** The probability and gamma cards have a button that sends a question with the selected point's numbers to the chat. Its first words are "Explain this point from Owl Mastery's", which the `learn` skill's description names: change both together.
 
-**A notice of a newer plugin (plugin 0.11.0).** The plugin sends its name and version in the `X-OwlMastery-Plugin` header. An answer to an older plugin has `pluginUpdate`, a message that tells the user about the newer one and how to update.
+**A notice of a newer plugin (plugin 0.11.0).** The plugin sends its name and version in the `X-OwlMastery-Plugin` header. An answer to an older plugin has `pluginUpdate`, a message that tells the user about the newer one and how to update. Every skill that calls a tool ends its answer with that message, once in a conversation.
 
 **A watchlist in one call.** `screen_tickers` takes `watchlist`, a list's id or name, and names the tickers it could not check in `notCovered`. `list_watchlists` takes `watchlist` too, and refuses to answer more than 300 tickers at once: the error names each list with its ticker count. A text that is one list's id and another's name is refused, and `id:4` always means the id 4, so the skills pass an id in that form.
 
@@ -76,11 +74,11 @@ A market-wide volatility screen, the three change screens and the market's gamma
 
 ## Ships with 0.14.0
 
-Built and tested in the Owl Mastery repository; the server goes live before the plugin is published. The skills of plugin 0.14.0 use these, and each has its line for the server without it, but for `notes`, `nextOnCard`, `staleQuote`, `partialRange` and `shortMovesFrom`, without which there is nothing to pass on, and `change.priorMarks` and `h5`, which no skill reads by name. Move one to the list above, with the date, once the server that has it is live.
+Built and tested in the Owl Mastery repository; the server goes live before the plugin is published. The skills of plugin 0.14.0 use these, and each has its line for the server without it, but for `notes`, `nextOnCard`, `staleQuote`, `partialRange` and `shortMovesFrom`, without which there is nothing to pass on, and `change.priorMarks` and `h5` (the implied volatility over the next 5 sessions), which no skill reads by name. Move one to the list above, with the date, once the server that has it is live.
 
 - **`notes`** on `screen_tickers`, `screen_volatility`, `get_volatility`, `get_market_gamma`, `get_gamma_history`, `get_greek_exposure` and every `show_` answer, and more of them on `get_ticker_levels` and `compare_volatility`: sentences the user should know about the numbers. The skills pass on each one that touches a number they give.
 - **Marks.** `inverted` is put support at or above call resistance: the levels do not work as walls. `thin` is little gamma behind the levels. They are in `gamma.marks` of `get_ticker_levels`, in the rows of `screen_tickers` and in `key.rows` of `show_watchlist`. The put and call screens leave inverted tickers out and count them in `inverted`, as `screen_volatility`, `get_market_gamma`, `show_market` and `show_watchlist` count theirs.
-- **`get_ticker_levels`:** the input `parts` (`levels`, `performance`, `signals`), `gamma.prior.moved` (`close`, `hvl` or `both`: what crossed) and `partialRange` on a `performance` row.
+- **`get_ticker_levels`:** the input `parts` (`levels`, `performance`, `signals`), which the skills pass when one part answers the question, `gamma.prior.moved` (`close`, `hvl` or `both`: what crossed) and `partialRange` on a `performance` row.
 - **`screen_tickers`:** `change.moved`, `change.priorMarks` and `staleQuote` in a row, and `moved` in its `also` for a crossing. `moved` is absent when what crossed cannot be said.
 - **`screen_volatility`:** `h5` in a row, and `moved` for a crossing in `also`.
 - **`compare_volatility`, `get_volatility` and `show_probability`:** `shortMovesFrom`, set when the short moves are estimated from the 21-session volatility. `noVolatility` of `compare_volatility` now also names tickers whose volatility is not usable.
@@ -88,8 +86,19 @@ Built and tested in the Owl Mastery repository; the server goes live before the 
 - **`get_market_gamma_history`:** `summary` (first, last, highest and lowest share below the HVL) and the input `summaryOnly`.
 - **`get_gamma_history`:** `levelsHeld`, how many of the next closes stayed inside each wall. It counts closes and is never a chance.
 - **`get_greek_exposure`:** the input `around`, a price to center the strikes on, and `sharesChangedSince`, true when a split or a large payout came after the session and null when that is not known: then neither strikes nor totals compare. Two calls answer what changed since a date.
-- **`nextOnCard`** on a `show_` answer: the card offers the next questions, so the skills list none.
+- **`nextOnCard`** on a `show_` answer: the card offers the next questions, so the skills list none, but in a terminal, which draws no card.
 - **The version header of GitHub Copilot,** `copilot/<version>`, with its own update steps in the notice.
+
+## With plugin 0.14.2
+
+Each works without its line in `references/older-server.md`: a server without them only says less.
+
+- **`get_contract_greeks`:** `oiWithoutIV` in a chain is the open interest at strikes without implied volatility and Greeks. It is left out when there is none.
+- **`get_volatility`, `compare_volatility`, `show_volatility_chart`:** a 25-delta volatility over 3 times the 30-day one, or under a third of it, is null, and `notes` says so.
+- **`search_tickers`:** finds a ticker by a name it had before, such as "google", "FB" or "PSTG".
+- **Wrong dates:** the error quotes the date it cannot read, and too many expirations have an error of their own.
+- **`screen_volatility`:** the warning about two dates is in `notes` alone. The field `note` is gone.
+- **Weak levels:** the note on `thin` gives no figure per 1% move.
 
 ## Proposed
 
@@ -110,6 +119,14 @@ The `levels` and `greeks` skills compare the session with today's date and count
 ### 4. More Greeks
 
 The Greeks explorer on owlmastery.com draws GEX, VEX and CEX by strike and expiry at once, and the tools leave that grid out. A grid tool has to cut it to fit an answer.
+
+### 5. The card's questions in the answer
+
+With `nextOnCard`, the answer does not have the wording of the questions its card shows. A client that draws no card then has to make up its own. The answer could carry them as text. The description of `get_preferences` makes an exception for an app that draws no cards.
+
+### 6. Whole company names
+
+Some names are cut at 31 characters, and one is out of date. They are data of the symbology table, not of the server's code.
 
 ## Not proposed
 

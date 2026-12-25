@@ -1,0 +1,1 @@
+{"symbol":"NVDA","name":"NVIDIA Corporation","date":"2026-11-27","view":"key-levels","url":"https://owlmastery.com/ticker?symbol=NVDA","notes":[],"nextOnCard":true,"key":{"spot":178.62,"spotDate":"2026-11-27","callResistance":190,"hvl":180,"putSupport":170,"total":{"net":-412350000,"call":1284600000,"put":-1696950000},"prior":null}}

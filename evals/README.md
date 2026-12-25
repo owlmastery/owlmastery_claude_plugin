@@ -1,0 +1,39 @@
+# Eval cases
+
+Cases for `claude plugin eval`. The folder is outside the plugin folder, so the installed plugin does not hold it.
+
+```bash
+scripts/run-evals.sh --tag skills --model haiku -j 6
+scripts/run-evals.sh --case 'behave-*' --runs 1 -j 4
+```
+
+Both commands run a model. Run the trigger cases on a small model and the behaviour cases on the model your users run. `scripts/run-evals.sh` copies the plugin and the cases to a scratch folder, because `claude plugin eval` reads cases only from below the plugin, and passes its options on. Results go to `evals/results/`, which git ignores.
+
+## Trigger cases
+
+Tag `skills`. They check that the right skill fires and that no other Owl Mastery skill does. They need no server, because the cases stop at the skill call.
+
+## Behaviour cases
+
+Folders `behave-*`. They answer from mocked tools in each case's `mocks/` folder and check the answer itself:
+
+- **Signed out, failed or refused:** no numbers when signed out or when a call fails, no odds after a failed call, and the link of the error when Pro is not active.
+- **Tickers:** `search_tickers` for a misspelled one, and no trade advice.
+- **Dates:** both dates when they differ, in the status too, a week's moves with their own dates, and no trailing week as the week to date.
+- **Odds:** the right inputs, the odds of a touch apart from those of a close, and on a day without trading the session before it, or the one after it when that one is over.
+- **Levels:** a level that moved over the price told apart from a price that crossed it, in one ticker and in a screen, where the price crossings come first.
+- **Greeks and volatility:** each Greek with its unit and sign, no Greek the server does not hold, no answer for another contract, date or period than the one asked, the old and new levels when gamma is compared with a date, and IV rank apart from IV percentile.
+- **Lists and screens:** a watchlist screened in one call and by its id, a cut list named as cut, and the next page of a sector or a screen.
+- **Briefs:** a complete brief, and a scheduled one that asks nothing.
+- **Suggested questions:** three when they are on, in a terminal also when the card has them.
+- **Saving:** no list saved without a yes, no note or file saved that the user did not ask for, and a wish on how to answer saved as a setting, not as a note.
+
+## Which server a case mocks
+
+A case mocks only the tools it needs. Its list of tools is one of these:
+
+- **`evals/mocks/owlmastery/_tools.json`**, the server's own `tools/list`, shared by every case without a list of its own.
+- **A short list of the case's own**, most of them with tool texts of an older server.
+- **An older server**, which refuses a new input or lacks a new tool or field: the cases whose name ends in `-old-server`, `behave-screen-two-truncated`, `behave-greeks-server-not-updated`, `behave-week-stock`, `behave-week-stock-next-page` and `behave-week-index`. The `-old-server` cases for what 0.12.0 and later versions added have the whole tool list of the server without it, but for `behave-iv-rank-old-server` and `behave-pro-required-old-server`, which have two tools each.
+
+Most skills keep what to do on an older server in `references/older-server.md`, so an `-old-server` case needs `Read` in `allowed_tools`.

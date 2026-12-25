@@ -1,0 +1,1 @@
+{"tickers":[{"symbol":"SPX","date":"2026-11-25","anchor":6812.61,"h5":0.131,"h21":0.142,"iv30":0.144,"put25":0.171,"call25":0.121,"move1Pct":0.83,"move5Pct":1.85,"move10Pct":2.72,"move21Pct":4.1,"percentile":41,"ivRank":28.6,"moved21":0.118,"url":"https://owlmastery.com/ticker?symbol=SPX"}],"notFound":[],"noVolatility":[],"notes":[]}
