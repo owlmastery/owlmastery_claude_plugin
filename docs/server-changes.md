@@ -1,6 +1,6 @@
 # MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0 or 0.14.2, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0 or 0.15.0, proposed, and not proposed.
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
@@ -72,6 +72,15 @@ A market-wide volatility screen, the three change screens and the market's gamma
 - **`update_memory`** saves, changes and forgets short notes about the user's trading, and with `file` a longer Markdown text. `forgetAll` first answers `needsYes` and a question. `get_preferences` answers the notes in `notes`, each with `id`, `text` and `savedOn`, and the top-level names of the files in `files`; both are left out when there are none. Without the tool, the `memory` skill says so and links the profile page.
 - **`browse_memory`** lists the files and opens one, with the files its text points to in `links`. Without it, the `report` skill says that reports cannot be saved yet, and asks what to put in this one.
 
+**Smaller answers (plugin 0.14.2, live since 2026-12-25).** Each works without its line in `references/older-server.md`: a server without them only says less.
+
+- **`get_contract_greeks`:** `oiWithoutIV` in a chain is the open interest at strikes without implied volatility and Greeks. It is left out when there is none.
+- **`get_volatility`, `compare_volatility`, `show_volatility_chart`:** a 25-delta volatility over 3 times the 30-day one, or under a third of it, is null, and `notes` says so.
+- **`search_tickers`:** finds a ticker by a name it had before, such as "google", "FB" or "PSTG".
+- **Wrong dates:** the error quotes the date it cannot read, and too many expirations have an error of their own.
+- **`screen_volatility`:** the warning about two dates is in `notes` alone. The field `note` is gone.
+- **Weak levels:** the note on `thin` gives no figure per 1% move.
+
 ## Ships with 0.14.0
 
 Built and tested in the Owl Mastery repository; the server goes live before the plugin is published. The skills of plugin 0.14.0 use these, and each has its line for the server without it, but for `notes`, `nextOnCard`, `staleQuote`, `partialRange` and `shortMovesFrom`, without which there is nothing to pass on, and `change.priorMarks` and `h5` (the implied volatility over the next 5 sessions), which no skill reads by name. Move one to the list above, with the date, once the server that has it is live.
@@ -89,16 +98,13 @@ Built and tested in the Owl Mastery repository; the server goes live before the 
 - **`nextOnCard`** on a `show_` answer: the card offers the next questions, so the skills list none, but in a terminal, which draws no card.
 - **The version header of GitHub Copilot,** `copilot/<version>`, with its own update steps in the notice.
 
-## With plugin 0.14.2
+## With plugin 0.15.0
 
-Each works without its line in `references/older-server.md`: a server without them only says less.
+The server went live before the plugin, on 2026-12-25.
 
-- **`get_contract_greeks`:** `oiWithoutIV` in a chain is the open interest at strikes without implied volatility and Greeks. It is left out when there is none.
-- **`get_volatility`, `compare_volatility`, `show_volatility_chart`:** a 25-delta volatility over 3 times the 30-day one, or under a third of it, is null, and `notes` says so.
-- **`search_tickers`:** finds a ticker by a name it had before, such as "google", "FB" or "PSTG".
-- **Wrong dates:** the error quotes the date it cannot read, and too many expirations have an error of their own.
-- **`screen_volatility`:** the warning about two dates is in `notes` alone. The field `note` is gone.
-- **Weak levels:** the note on `thin` gives no figure per 1% move.
+- **`draft_support_ticket`** fills in a ticket to Owl Mastery Support and answers it as it would be sent, in `preview`, with a `draft` code. It stores and sends nothing.
+- **`send_support_ticket`** takes the same `kind`, `subject`, `details` and `symbol` with that code, and refuses any other text. The code holds until the end of the next day (UTC), and the same draft sent twice makes one ticket. Its `url` opens the ticket on owlmastery.com. Without the two tools, the `support` skill writes the text in the chat and names **Support** in the user menu.
+- **`search_tickers`:** `note` says what to do when nothing matches.
 
 ## Proposed
 

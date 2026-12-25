@@ -1,0 +1,1 @@
+{"total":0,"tickers":[],"hasMore":false,"nextOffset":null,"note":"Nothing matches. Check the spelling, or search part of the company name. If Owl Mastery does not have this stock, show the user a ticket that asks for it, from draft_support_ticket. ETFs are not covered."}

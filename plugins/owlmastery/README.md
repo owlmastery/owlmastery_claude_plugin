@@ -58,6 +58,7 @@ The connection reads data and your watchlists, and saves your answer settings, n
 | `config` | Shows your answer settings and changes the one you pick. It runs only when you type `/owlmastery:config`. |
 | `report` | Writes the report you described once ("I always want a report with SPX and NDX against their levels, my Semis list and the biggest movers"), with the latest data, each time you ask for "my report". |
 | `memory` | Keeps short notes about your trading and longer files, such as a checklist, in your Owl Mastery account, where every AI app you connect reads them. It lists them, changes one or forgets them. |
+| `support` | Fills in a ticket to Owl Mastery Support from the chat when a number looks wrong, something fails or a stock is missing, and sends it only after you say yes. |
 | `start` | A short tour for a new user: checks the sign-in, says what the data is, and shows one example and three questions to try. Ask for the status to see the plugin's version, the dates of the prices and of the volatility, and what the connection may change. |
 
 **Your settings.** Suggested next questions, charts on or off, short or full answers, plain or expert words, how far ahead odds look, and a default list. Change them with `/owlmastery:config`, by asking in the chat ("stop suggesting", "remember that I like short answers"), or under **Answers in AI apps** on your Owl Mastery profile page. They are saved in your account, so every connected app follows them. What you ask in the chat comes first.

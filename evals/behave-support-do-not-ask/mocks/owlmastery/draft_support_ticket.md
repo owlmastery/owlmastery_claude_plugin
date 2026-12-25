@@ -1,0 +1,1 @@
+{"sent":false,"preview":"To: Owl Mastery Support\nType: New feature\nSubject: Please add price alerts\nSent from: Claude Code\n\nI would like Owl Mastery to have price alerts.","kind":"feature","subject":"Please add price alerts","details":"I would like Owl Mastery to have price alerts.","draft":"5f1c9a2e7b3d40868e1f2a3b4c5d6e7f"}

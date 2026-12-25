@@ -71,13 +71,14 @@ Tried means tried on 2026-12-24. Everything else is not confirmed yet.
 - **Skill `config`** (`/owlmastery:config`). Shows your settings and changes the one you pick. It runs only when you type it, so it adds nothing to other sessions.
 - **Skill `report`** (`/owlmastery:report`). Writes the report you described once ("I always want a report with SPX and NDX against their levels, my Semis list and the biggest movers"), with the latest data, each time you ask for "my report". It keeps the items in the order you gave, and says so when Owl Mastery has no data for one.
 - **Skill `memory`** (`/owlmastery:memory`). Keeps short notes about your trading and longer files, such as a checklist, in your Owl Mastery account, where every AI app you connect reads them. It lists them, changes one or forgets them. Claude also opens it when you say "remember that…" about your trading. The answer shows the words that were saved.
+- **Skill `support`** (`/owlmastery:support`). Fills in a ticket to Owl Mastery Support from the chat, when you say that a number is wrong, that something fails, that a stock is missing or what you wish for. It shows the ticket and sends it only after you say yes; a change you ask for is shown again first. Support answers on owlmastery.com. With a server that cannot take tickets from the chat yet, it writes the text for you to send there.
 - **Skill `start`** (`/owlmastery:start`). A short tour after you install: it checks the sign-in, says what the data is, asks whether you are new to this, invest in stocks or trade options, and shows one example and three questions to try. Asked for the status, it gives the plugin's version, the dates of the prices and of the volatility, that access is on, and what the connection may change.
 
 **Your settings.** Suggested next questions, charts on or off, short or full answers, plain or expert words, how far ahead odds look, and a default list. Change them with `/owlmastery:config`, by asking in the chat ("stop suggesting", "remember that I like short answers"), or under **Answers in AI apps** on your Owl Mastery profile page. They are saved in your account, so every connected app follows them. What you ask in the chat comes first.
 
 **Your memory.** Every AI app you connect can read what you saved: short notes about your trading, and longer files such as what goes in your report. Say "remember that…", "I always want a report with…" or "what does Owl Mastery remember about me?", or type `/owlmastery:memory`, or open **Memory in AI apps** on your Owl Mastery profile page. Files can sit in folders and point to each other, and a chat opens one only when it needs it. This memory is in your account, apart from the memory of Claude, ChatGPT or Codex.
 
-**Permission prompts.** While a skill answers the message that opened it, Claude Code calls every read-only tool without a prompt. A follow-up question can prompt again: [fewer-prompts.md](plugins/owlmastery/skills/start/references/fewer-prompts.md) has the permission rules that stop it for reading, and `start` answers from it. Before a watchlist change is saved, Claude Code asks: do not choose "always allow" for `apply_watchlist_change`.
+**Permission prompts.** While a skill answers the message that opened it, Claude Code calls every read-only tool without a prompt. A follow-up question can prompt again: [fewer-prompts.md](plugins/owlmastery/skills/start/references/fewer-prompts.md) has the permission rules that stop it for reading, and `start` answers from it. Before a watchlist change is saved, Claude Code asks: do not choose "always allow" for `apply_watchlist_change`. The same goes for `send_support_ticket`, which sends a ticket you said yes to.
 
 ## Fix a failed call
 
@@ -96,18 +97,20 @@ Tried means tried on 2026-12-24. Everything else is not confirmed yet.
 
 The server describes the inputs of its tools itself, so the skills name the tools and leave the schemas out. A plugin's MCP tool is named `mcp__plugin_<plugin>_<server>__<tool>`, so `get_ticker_levels` of the `owlmastery` server in the `owlmastery` plugin is `mcp__plugin_owlmastery_owlmastery__get_ticker_levels`.
 
-- **Reading.** Twenty-eight tools only read:
+- **Reading.** Twenty-nine tools only read:
   - Tickers: `search_tickers`, `get_ticker_levels`, `get_gamma_exposure`, `get_gamma_history`, `get_volatility`, `compare_volatility`.
   - Greeks and open interest: `get_greek_exposure`, `get_greek_history`, `get_contract_greeks`, `get_greek_term`, `get_open_interest`.
   - The market, screens and lists: `get_market_overview`, `get_sectors`, `get_market_gamma`, `get_market_gamma_history`, `screen_tickers`, `screen_volatility`, `list_watchlists`.
   - Cards: `show_price_chart`, `show_gamma_chart`, `show_volatility_chart`, `show_probability`, `show_gex_explorer`, `show_greeks`, `show_market`, `show_watchlist`.
   - What the user saved: `get_preferences`, `browse_memory`.
+  - A support ticket to look at, which nothing stores or sends: `draft_support_ticket`.
 
   Each skill's `allowed-tools` line has all of them, so Claude Code calls them without a prompt while it answers the message that opened the skill. `scripts/check-sync.sh` checks that no skill leaves one out.
 - **Cards.** The `show_` tools return a short summary with the key numbers and a link to the page on owlmastery.com. Signed out, a ticker's link opens its public page, and lists and explorers ask for a sign-in. Apps that support MCP Apps draw a chart or an explorer from the answer. One more tool, `get_gex_history`, serves the GEX explorer card, and the model does not see it.
 - **Settings, notes and files.** `update_preferences` saves the user's answer settings and `update_memory` their notes and files, when they ask. Only `config` lists the first in `allowed-tools`, and only `memory` and `report` the second, so elsewhere Claude Code asks first.
 - **Why `memory` and `report` list `update_memory`.** The user already asked for the save. Claude Code asks before it opens a skill that lists tools, and that list holds for the message that opened it, so both skills are opened again for a later message. No prompt then stands between a page that Claude reads and the user's memory, only the tool's description and the skill, so the answer shows the words that were saved.
 - **Watchlists.** `change_watchlist` (a preview) and `apply_watchlist_change` (the save) exist only on a connection the user allowed that for. Claude Code asks before `apply_watchlist_change`, because no skill lists it in `allowed-tools`: keep it so.
+- **Support tickets.** `send_support_ticket` sends a ticket that `draft_support_ticket` filled in, and refuses any other text than the draft's. No skill lists it in `allowed-tools`, so Claude Code asks before it too: keep it so.
 - **An older server.** A plugin update can arrive before the server's. Six skills have `references/older-server.md`, which says what to do when a tool, an input or a field is not there yet; the others say it in `SKILL.md`. [docs/server-changes.md](docs/server-changes.md) lists those tools, inputs and fields, with the date the server got them.
 
 ### Keep the skills in sync
@@ -124,7 +127,7 @@ Run `scripts/check-sync.sh` with the path of the Codex repository. It checks tha
 
 - every copy of `connect.md` is the same, and the two `skills/` folders differ only as above;
 - every file that names the version has the same one;
-- only `config` may save settings, and only `memory` and `report` notes and files, without a prompt;
+- only `config` may save settings, and only `memory` and `report` notes and files, without a prompt, and no skill may save a list or send a ticket without one;
 - no description is over 1,024 characters, and its "Not for" sentence ends by character 400, because some apps cut a description at about 410;
 - the plugin folder holds no evals.
 
@@ -166,7 +169,7 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The eleven skills add about 2,750 tokens to every session. A skill's body loads only when it fires: about 5,200 tokens for `levels`, 5,000 for `greeks`, 3,500 for `market`, 3,300 for `screen`, 2,900 for `brief`, 2,800 for `learn`, 2,300 for `report`, 1,900 for `start`, 1,600 for `memory`, 1,400 for `lists` and 760 for `config`. These are the projected figures of Claude Code 2.1.358 for version 0.14.4.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The twelve skills add about 3,000 tokens to every session. A skill's body loads only when it fires: about 5,400 tokens for `levels`, 5,000 for `greeks`, 3,500 for `market`, 3,300 for `screen`, 2,900 for `brief`, 2,800 for `learn`, 2,300 for `report`, 2,000 for `start`, 1,900 for `support`, 1,600 for `memory`, 1,400 for `lists` and 770 for `config`. These are the projected figures of Claude Code 2.1.358 for version 0.15.0.
 
 The suite in `evals/` has two kinds of case. Trigger cases check that the right skill fires, and behaviour cases check the answer against mocked tools. Both run a model: run the trigger cases on a small one, and the behaviour cases on the one your users run.
 
@@ -213,6 +216,7 @@ plugins/owlmastery/
   skills/config/                    SKILL.md, opened only by /owlmastery:config
   skills/memory/                    SKILL.md and references/connect.md
   skills/report/                    SKILL.md and references/connect.md
+  skills/support/                   SKILL.md and references/connect.md
 ```
 
 The data is educational information, not investment advice. The plugin is proprietary; see `LICENSE`.

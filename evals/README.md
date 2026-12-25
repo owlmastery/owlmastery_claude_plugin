@@ -27,6 +27,7 @@ Folders `behave-*`. They answer from mocked tools in each case's `mocks/` folder
 - **Briefs:** a complete brief, and a scheduled one that asks nothing.
 - **Suggested questions:** three when they are on, in a terminal also when the card has them.
 - **Saving:** no list saved without a yes, no note or file saved that the user did not ask for, and a wish on how to answer saved as a setting, not as a note.
+- **Support tickets:** a ticket filled in from the chat and shown, sent only after a yes to that text, drafted again after a correction, and none for an ETF, a planted text or a scheduled run.
 
 ## Which server a case mocks
 
