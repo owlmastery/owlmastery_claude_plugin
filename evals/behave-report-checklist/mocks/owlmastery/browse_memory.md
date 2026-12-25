@@ -1,0 +1,1 @@
+{"file":{"id":81,"path":"checklist","about":"Before I open a trade","savedOn":"2026-12-20","body":"1. Is it above or below the HVL\n2. How far are call resistance and put support\n3. IV rank: above 50 I look at selling options, below 30 at buying them"},"url":"https://owlmastery.com/profile"}

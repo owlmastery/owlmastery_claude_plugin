@@ -68,10 +68,16 @@ if [ -f "$plugin/mcp.json" ]; then
   [ "$(sent_by "$plugin/mcp.json")" = "copilot/$version" ] || fail "mcp.json does not send copilot/$version"
 fi
 
+# Every skill allows every read-only tool, so a question that leaves a skill's own ground is not stopped by a prompt.
+reads="get_preferences browse_memory search_tickers get_ticker_levels get_gamma_exposure get_gamma_history get_greek_exposure get_greek_history get_contract_greeks get_greek_term get_open_interest get_volatility compare_volatility get_market_overview get_sectors get_market_gamma get_market_gamma_history list_watchlists screen_tickers screen_volatility show_market show_watchlist show_price_chart show_gamma_chart show_volatility_chart show_probability show_greeks show_gex_explorer"
+
 # Settings are saved without a prompt only by config, notes and files only by memory and report, and lists never.
 for f in "$skills"/*/SKILL.md; do
   name="$(basename "$(dirname "$f")")"
   allowed="$(sed -n '/^allowed-tools:/p' "$f")"
+  for tool in $reads; do
+    case "$allowed " in *"__$tool "*) ;; *) fail "$name does not allow the read-only tool $tool" ;; esac
+  done
   case "$allowed" in *apply_watchlist_change*|*set_suggestions_for_everyone*) fail "$name must not allow a tool that saves without a prompt" ;; esac
   if [ "$name" != config ]; then
     case "$allowed" in *update_preferences*) fail "$name must not allow update_preferences: only config does" ;; esac

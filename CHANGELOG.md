@@ -2,6 +2,15 @@
 
 Older versions are in the commit history.
 
+## 0.14.1 (2026-12-25)
+
+- "Run my checklist on NVDA" works: save a checklist once ("remember my checklist before a trade: …"), then name a ticker and each point is answered with the latest data.
+- "Undo that" brings back the report, note or file from before the last change.
+- "Send me my report every morning" gives the text to paste into a scheduled task.
+- Fewer permission prompts in Claude Code: the report and memory skills can save a later change in the same chat without asking again, and every skill can use every read-only tool, those that read your saved files included.
+- Ask "why does Claude Code keep asking me?" for the settings that stop the questions for reading.
+- What was saved or forgotten is said in your language, with your saved words unchanged.
+
 ## 0.14.0 (2026-12-25)
 
 - At most three suggested questions, each on a fact of the answer: reply with 1, 2 or 3. None names an ETF, earnings, news or a trade, and none follows a request for trade advice.
