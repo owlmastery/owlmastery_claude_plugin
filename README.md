@@ -166,7 +166,7 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The eleven skills add about 2,750 tokens to every session. A skill's body loads only when it fires: about 5,200 tokens for `levels`, 5,000 for `greeks`, 3,500 for `market`, 3,300 for `screen`, 2,900 for `brief`, 2,800 for `learn`, 2,300 for `report`, 1,900 for `start`, 1,600 for `memory`, 1,400 for `lists` and 760 for `config`. These are the projected figures of Claude Code 2.1.358 for version 0.14.3.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The eleven skills add about 2,750 tokens to every session. A skill's body loads only when it fires: about 5,200 tokens for `levels`, 5,000 for `greeks`, 3,500 for `market`, 3,300 for `screen`, 2,900 for `brief`, 2,800 for `learn`, 2,300 for `report`, 1,900 for `start`, 1,600 for `memory`, 1,400 for `lists` and 760 for `config`. These are the projected figures of Claude Code 2.1.358 for version 0.14.4.
 
 The suite in `evals/` has two kinds of case. Trigger cases check that the right skill fires, and behaviour cases check the answer against mocked tools. Both run a model: run the trigger cases on a small one, and the behaviour cases on the one your users run.
 
