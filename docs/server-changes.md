@@ -1,6 +1,6 @@
 # MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0 or 0.16.0, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0 or 0.17.0, proposed, and not proposed.
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
@@ -114,6 +114,13 @@ The server goes live before the plugin.
 - **`show_screen`** draws the first 15 rows of a daily screen or a volatility ranking. Without it, `screen_tickers` and `screen_volatility`.
 - **`show_comparison`** draws two to six tickers side by side. Without it, `get_ticker_levels` and `compare_volatility`.
 - **`get_market_card`** serves the market card's range and list buttons. The model does not see it.
+
+## With plugin 0.17.0
+
+The server goes live before the plugin.
+
+- **`list_watchlists`** takes `symbols` (1 to 100) and answers in `lookup`: `found`, the lists and portfolios that hold each; `addTo`, up to three lists an add suits, best first; `clear`, whether the first is the evident choice; `newList` and `note`. Each list has its `size`, a portfolio its `url`. Without it, the skills read the lists' tickers.
+- **`search_tickers`** takes `order` (`market-cap`), `sector` and `symbolsOnly`, and `limit` up to 100. Its rows and those of `get_ticker_levels` have `marketCap` (`usd` and `date`).
 
 ## Proposed
 

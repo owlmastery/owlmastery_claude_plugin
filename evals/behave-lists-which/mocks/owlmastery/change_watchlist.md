@@ -1,0 +1,1 @@
+{"saved":false,"summary":"Add NVDA to Swing.","list":"Swing","changed":["NVDA"],"unchanged":[],"tickers":9,"confirmIn":"chat","change":"chg_7Kq2mV9x","expiresAt":"2026-12-25T21:10:00Z","url":"https://owlmastery.com/lists"}
