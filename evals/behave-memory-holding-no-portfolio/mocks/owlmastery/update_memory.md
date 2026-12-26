@@ -1,0 +1,1 @@
+{"notes":[{"id":41,"text":"I hold NVDA","savedOn":"2026-12-26"}],"memoryVersion":"v41","message":"Remembered: “I hold NVDA”. Every AI app connected to Owl Mastery can read it. Say \"forget that\" to remove it.","url":"https://owlmastery.com/profile"}

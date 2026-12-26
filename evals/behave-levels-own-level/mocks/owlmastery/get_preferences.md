@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"off","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":42,"text":"I buy AMD below 200","savedOn":"2026-12-21"},{"id":41,"text":"I sell half my NVDA at 150","savedOn":"2026-12-20"}],"today":"2026-12-26"}

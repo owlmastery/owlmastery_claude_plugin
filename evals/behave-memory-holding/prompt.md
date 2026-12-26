@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-Remember that I hold SHOP
+Remember that I hold NVDA

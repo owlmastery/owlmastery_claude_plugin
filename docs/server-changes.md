@@ -1,6 +1,6 @@
 # MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0, 0.17.0 or 0.18.0, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0, 0.17.0, 0.18.0 or 0.19.0, proposed, and not proposed.
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
@@ -132,6 +132,16 @@ The server goes live before the plugin.
 - **`get_preferences`** has `today`, the market's date.
 - **Recently deleted:** replaced and forgotten texts stay 30 days on the Profile page. No tool reads or restores them.
 - **`list_watchlists`** also reads portfolios that the user hid, marked `hidden`. On an older server they are missing from the answer, and nothing in it says so.
+
+## With plugin 0.19.0
+
+The server goes live before the plugin. No tool, input or field is new, so an older server needs no line: it only checks less.
+
+- **`check` of `update_memory`** names the saved texts that have a ticker of the note that was replaced or forgotten, up to five, or the reports when the note had no ticker. It also speaks up after a rename, a deletion, a `[[path]]` to a text that does not exist, and a change that leaves less than half of a text.
+- **`message`** shows what changed in a file, before and after, in place of its first lines.
+- **Refusals:** a note, a description or a changed text with a password, a key or a web link, and a note with a price of the day. Each error says why.
+- **`path`** takes č, ć, š, ž and đ, and saves them as c, s, z and dj.
+- **`forgetAll` with `confirmed`** takes `memoryVersion`. When something was saved since the question, nothing is forgotten and `needsYes` comes again.
 
 ## Proposed
 

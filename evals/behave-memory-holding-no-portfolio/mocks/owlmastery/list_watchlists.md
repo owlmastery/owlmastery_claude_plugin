@@ -1,0 +1,1 @@
+{"watchlists":[{"id":1,"name":"Favorites","isDefault":true,"portfolio":false,"size":9,"tickers":[]}],"url":"https://owlmastery.com/lists","lookup":{"found":[{"symbol":"NVDA","covered":true,"lists":[],"portfolios":[]}],"note":"This connection cannot change lists."}}

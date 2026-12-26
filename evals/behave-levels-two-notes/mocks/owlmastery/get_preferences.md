@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"off","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":42,"text":"I trade weekly NDX options","savedOn":"2026-12-21"},{"id":41,"text":"I trade weekly SPX options","savedOn":"2026-12-20"}],"today":"2026-12-26"}

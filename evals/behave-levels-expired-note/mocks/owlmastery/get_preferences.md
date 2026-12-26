@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"off","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":41,"text":"I hold the NVDA 150 call that expires 2026-12-18","savedOn":"2026-12-03"}],"today":"2026-12-26"}

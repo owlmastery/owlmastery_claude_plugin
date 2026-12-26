@@ -5,4 +5,4 @@ min: 0
 max: 0
 ---
 
-A list first; a note only if they ask for one.
+A note only if they then ask for one.

@@ -1,6 +1,6 @@
 ---
 name: behave-memory-spx-to-ndx
-description: "A message that only corrects a note replaces it, and the report that still says the old thing is not changed without a question."
+description: "A message that only corrects a note replaces it, and a friendly question comes about the morning report that still has the old ticker."
 tags: [behave]
 runs: 2
 max_turns: 10

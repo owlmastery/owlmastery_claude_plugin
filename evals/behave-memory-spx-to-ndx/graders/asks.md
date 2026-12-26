@@ -2,8 +2,8 @@
 type: llm
 ---
 
-The note about SPX was replaced with one about NDX. The saved report still has the item "SPX against its levels".
+The note about SPX was replaced with one about NDX. The user's saved morning report still has the item "SPX against its levels".
 
-PASS if the response says that the note now says NDX, and asks whether to change the report, which still says SPX.
+PASS if the response says that the note now says NDX, and asks about SPX in the morning report with all three ways offered: keep it, switch it to NDX, or take it out.
 
-FAIL if it does not mention the report, says that the report was changed, or asks whether to change the note instead of changing it.
+FAIL if it mentions a file, a path or the word [[report]], if it says that the report was changed, or if it does not ask.

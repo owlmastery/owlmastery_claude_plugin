@@ -1,1 +1,1 @@
-{"saved":false,"summary":"Add SHOP to Favorites.","list":"Favorites","changed":["SHOP"],"unchanged":[],"tickers":10,"confirmIn":"chat","change":"chg_7Kq2mV9x","expiresAt":"2026-12-25T21:10:00Z","url":"https://owlmastery.com/lists"}
+{"saved":false,"summary":"Add NVDA to Favorites.","list":"Favorites","changed":["NVDA"],"unchanged":[],"tickers":10,"confirmIn":"chat","change":"chg_7Kq2mV9x","expiresAt":"2026-12-26T21:10:00Z","url":"https://owlmastery.com/lists"}

@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-Use Owl Mastery: do I have SHOP anywhere?
+Use Owl Mastery: do I have NVDA anywhere?

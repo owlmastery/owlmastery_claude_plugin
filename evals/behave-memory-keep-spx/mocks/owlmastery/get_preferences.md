@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"off","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":81,"text":"I mostly trade NDX","savedOn":"2026-12-26"},{"id":43,"text":"I never hold a position over earnings","savedOn":"2026-12-22"}],"files":["report"],"memoryVersion":"v81","today":"2026-12-26"}
