@@ -21,15 +21,41 @@ not_for_in_time() { # name, description
   [ "$end" -le 400 ] || fail "the \"Not for\" sentence of $1 ends at character $end, after 400"
 }
 
-# Every skill's references/connect.md is the same file.
-first=""
-for f in "$skills"/*/references/connect.md; do
-  if [ -z "$first" ]; then first="$f"; continue; fi
-  if ! cmp -s "$first" "$f"; then
-    echo "differs from $first: $f"
-    status=1
-  fi
+# Every skill's references/connect.md is the same file, and so are side-panel.md and page-notes.md there.
+for name in connect side-panel page-notes; do
+  first=""
+  for f in "$skills"/*/references/"$name.md"; do
+    if [ -z "$first" ]; then first="$f"; continue; fi
+    if ! cmp -s "$first" "$f"; then
+      echo "differs from $first: $f"
+      status=1
+    fi
+  done
 done
+
+# Every skill but config has the rules for Claude in Chrome's side panel, and says when to read them.
+for f in "$skills"/*/SKILL.md; do
+  name="$(basename "$(dirname "$f")")"
+  [ "$name" != config ] || continue
+  for reference in side-panel page-notes; do
+    [ -f "$skills/$name/references/$reference.md" ] || fail "$name has no references/$reference.md"
+  done
+  grep -qF 'references/side-panel.md' "$f" || fail "$name does not name references/side-panel.md"
+done
+
+# The story page of the report skill allows only its own style and script, by their hashes. Both scripts that fill it in
+# are there and pass their tests. That the Codex plugin holds the same three files is part of the comparison below.
+story="$skills/report/assets/story.html"
+hash_of() { { echo; sed -n "/^<$1>\$/,/^<\/$1>\$/{//!p;}" "$story"; } | openssl dgst -sha256 -binary | openssl base64; }
+for f in "$story" "$skills/report/scripts/story.sh" "$skills/report/scripts/story.ps1"; do
+  [ -f "$f" ] || fail "missing: $f"
+done
+if [ -f "$story" ]; then
+  for tag in style script; do
+    grep -qF "$tag-src 'sha256-$(hash_of "$tag")'" "$story" || fail "the $tag-src hash in story.html does not fit its <$tag>: it must be sha256-$(hash_of "$tag")"
+  done
+  "$here/scripts/test-story.sh" || status=1
+fi
 
 # The Codex copy differs only in frontmatter lines, and in the agents/ folder a skill can have there. In config it
 # stands in for disable-model-invocation. With --same-version, two repositories at different versions are not compared:
@@ -107,16 +133,29 @@ done
 # The evals stay outside the package.
 [ ! -e "$plugin/evals" ] || fail "plugins/owlmastery holds an evals folder, which would ship with the plugin"
 
-# The learn skill's terms are generated from the site's glossary. This needs bun and the site's node_modules.
+# The learn skill's terms are generated from the site's glossary, and the pages, keys and graphs at the end of
+# side-panel.md from its keymap. This needs bun and the site's node_modules.
 app="${2:-}"
 if [ -n "$app" ]; then
   terms="$(mktemp)"
-  trap 'rm -f "$terms"' EXIT
+  pages="$(mktemp)"
+  more="$(mktemp)"
+  trap 'rm -f "$terms" "$pages" "$more"' EXIT
   if ! (cd "$app/frontend" && bun scripts/plugin-terms.ts) > "$terms"; then
     echo "could not generate the terms from $app"
     status=1
   elif ! cmp -s "$terms" "$skills/learn/references/terms.md"; then
     echo "skills/learn/references/terms.md is behind the site: generate it again with frontend/scripts/plugin-terms.ts"
+    status=1
+  fi
+  if ! (cd "$app/frontend" && bun scripts/plugin-pages.ts && bun scripts/plugin-pages.ts more > "$more") > "$pages"; then
+    echo "could not generate the pages from $app"
+    status=1
+  elif ! cmp -s "$pages" <(sed -n '/^<!-- Generated from the site/,$p' "$skills/open/references/side-panel.md"); then
+    echo "the end of side-panel.md is behind the site: write it again with frontend/scripts/plugin-pages.ts"
+    status=1
+  elif ! cmp -s "$more" "$skills/open/references/site-map.md"; then
+    echo "skills/open/references/site-map.md is behind the site: write it again with frontend/scripts/plugin-pages.ts more"
     status=1
   fi
 fi

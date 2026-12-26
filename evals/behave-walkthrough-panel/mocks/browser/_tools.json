@@ -1,0 +1,96 @@
+{
+ "tools": [
+  {
+   "name": "tabs_context",
+   "description": "Gives the open tabs: id, title and address.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "navigate",
+   "description": "Goes to an address in a tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     },
+     "url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tabId",
+     "url"
+    ]
+   }
+  },
+  {
+   "name": "get_page_text",
+   "description": "Gives the text of the page in a tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "name": "computer",
+   "description": "Clicks, types or presses keys in a tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "left_click",
+       "type",
+       "key",
+       "screenshot"
+      ]
+     },
+     "text": {
+      "type": "string"
+     },
+     "ref": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tabId",
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "run_javascript",
+   "description": "Runs JavaScript in the page of a tab and gives the value of the last expression. Top-level await works.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number"
+     },
+     "code": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tabId",
+     "code"
+    ]
+   }
+  }
+ ]
+}

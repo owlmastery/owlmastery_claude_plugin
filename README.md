@@ -1,6 +1,6 @@
 # Owl Mastery for Claude Code
 
-A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and the indexes SPX, NDX, RUT and VIX, not ETFs. If you allow it, Claude can also change your watchlists, each change only after you confirm it. Eleven skills teach Claude how to use the server.
+A Claude Code plugin and marketplace that connect Claude Code to the Owl Mastery MCP server. The server gives Claude read access to Owl Mastery's daily gamma levels, option Greeks, implied volatility and market data for US stocks and the indexes SPX, NDX, RUT and VIX, not ETFs. If you allow it, Claude can also change your watchlists, each change only after you confirm it. Thirteen skills teach Claude how to use the server.
 
 **Status.** The server answers at `https://owlmastery.com/mcp` and signs you in with your Owl Mastery account through OAuth. To change or test the plugin itself, see [For maintainers](#for-maintainers).
 
@@ -55,7 +55,8 @@ Tried means tried on 2026-12-24. Everything else is not confirmed yet.
 | --- | --- | --- | --- |
 | Claude Code | Version 0.14.0: install, the update from 0.13.1, a sign-in against a test server, and the skills against mocked tools. | 0.14.0 against owlmastery.com. | In a terminal no chart is drawn: the answer has the numbers and the link. |
 | Claude.ai, Claude Desktop and Cowork | Nothing. | The plugin, the sign-in and the chart cards. | Add the plugin under **Customize**, **Plugins**, then select **Connect** on its **Connectors** tab and sign in. In a Team or Enterprise organization, an owner first adds a custom connector with the URL `https://owlmastery.com/mcp` under **Organization settings**, **Connectors**. A directory listing is pending. |
-| GitHub Copilot CLI | Install, every skill but `memory` and `report`, and a sign-in against a test server. | `memory` and `report`, the sign-in on owlmastery.com, the cards and the update. | Uses the root `plugin.json` and `mcp.json`. It can read your watchlists, not change them. |
+| GitHub Copilot CLI | Install, every skill but `memory`, `open` and `report`, and a sign-in against a test server. | `memory`, `open` and `report`, the sign-in on owlmastery.com, the cards and the update. | Uses the root `plugin.json` and `mcp.json`. It can read your watchlists, not change them. |
+| Claude in Chrome's side panel | Nothing in the real side panel. The skills against a made-up browser, on 2026-12-26. | Everything else: whether the panel loads the skills, the keys, the links and the notes on owlmastery.com. | No card is drawn there: the answer is text, and Claude opens the page in your tab when you ask to see it. |
 | ChatGPT and Codex | See the Codex plugin repository. | | |
 
 ## What the plugin adds
@@ -67,9 +68,10 @@ Tried means tried on 2026-12-24. Everything else is not confirmed yet.
 - **Skill `screen`** (`/owlmastery:screen negative-gamma Energy`). Lists the stocks on one, two or three of the daily screens at once, such as negative gamma, near put support, RSI oversold or the most volatile, in the market or one sector, and counts how many stocks closed above or below their levels. It also lists the highest IV rank, the largest implied moves, the stocks that crossed their HVL or had a level move since the session before, and how the share below the HVL changed over time. With a server that has pages, it can list every match of a daily screen, with the figure of each condition; a volatility ranking stops at 50.
 - **Skill `brief`** (`/owlmastery:brief Semis`). One brief of the last session, or of the past week: SPX and NDX against their levels, the market, how much of it closed below its HVL, the leading and lagging sectors, and where your watchlists' tickers closed against their levels. Name one or more lists, or say all of them. With none named it takes your default list or your only list, else it asks which, with each list's name and ticker count. Over 15 tickers it gives a line per list and a table of the names at a level. It also gives you a text to paste into a scheduled task. A scheduled run asks nothing: it takes the list you named, else your default list, Favorites or the first list with tickers, and never another list in place of one you named. With a server that lacks the list card, it briefs up to 50 tickers.
 - **Skill `lists`** (`/owlmastery:lists add AMD to Semis`). Says which of your lists and portfolios hold a stock, creates or renames a watchlist, or adds or removes tickers. It previews each change, and saves it only after you confirm. Deleting a list and changing the order of lists are done on owlmastery.com, and the skill links the page. It works when you ticked the box that lets it change your lists as you connected.
+- **Skill `open`** (`/owlmastery:open portfolio`). Takes you to a page of owlmastery.com or to one graph on it. In Claude in Chrome's side panel it goes there in your tab, with the site's own keyboard shortcuts or a link. Anywhere else it gives you the link. It also says which keys the site has, where to turn them off, and takes notes off the page.
 - **Skill `learn`** (`/owlmastery:learn vanna AAPL`). Explains a term in Owl Mastery's own words, shows it on one real ticker and links its Learn guide. A lesson adds three questions with their answers; a quiz waits for yours. A learning path covers the five basics (gamma exposure, the walls, the HVL, the expected move and IV rank) on one ticker, and ends with a quiz. It also answers the question that the **Explain this** button on a chart card sends to the chat. The definitions ship with the plugin, so an explanation works before you connect.
 - **Skill `config`** (`/owlmastery:config`). Shows your settings and changes the one you pick. It runs only when you type it, so it adds nothing to other sessions.
-- **Skill `report`** (`/owlmastery:report`). Writes the report you described once ("I always want a report with SPX and NDX against their levels, my Semis list and the biggest movers"), with the latest data, each time you ask for "my report". It keeps the items in the order you gave, and says so when Owl Mastery has no data for one.
+- **Skill `report`** (`/owlmastery:report`). Writes the report you described once ("I always want a report with SPX and NDX against their levels, my Semis list and the biggest movers"), with the latest data, each time you ask for "my report". It keeps the items in the order you gave, and says so when Owl Mastery has no data for one. It can also be a walk-through shown as notes on the page of owlmastery.com, where the browser tool can run a script, or a story written as one HTML file, where the app can run a command. Anywhere else you get the same as text.
 - **Skill `memory`** (`/owlmastery:memory`). Keeps short notes about your trading and longer files, such as a checklist, in your Owl Mastery account, where every AI app you connect reads them. It lists them, changes one or forgets them. Claude also opens it when you say "remember that…" about your trading. The answer shows the words that were saved.
 - **Skill `support`** (`/owlmastery:support`). Fills in a ticket to Owl Mastery Support from the chat, when you say that a number is wrong, that something fails, that a stock is missing or what you wish for. It shows the ticket and sends it only after you say yes; a change you ask for is shown again first. Support answers on owlmastery.com. With a server that cannot take tickets from the chat yet, it writes the text for you to send there.
 - **Skill `start`** (`/owlmastery:start`). A short tour after you install: it checks the sign-in, says what the data is, asks whether you are new to this, invest in stocks or trade options, and shows one example and three questions to try. Asked for the status, it gives the plugin's version, the dates of the prices and of the volatility, that access is on, and what the connection may change.
@@ -118,20 +120,24 @@ The server describes the inputs of its tools itself, so the skills name the tool
 The skills in `plugins/owlmastery/skills/` also ship in the Codex plugin repository. After you edit a skill in either repository, copy its `SKILL.md` body and its `references/` folder to the other one unchanged. The body is the same for every client, so it needs no edits.
 
 - **Allowed differences.** Only the Claude Code copy has the frontmatter lines `allowed-tools`, `argument-hint` and `disable-model-invocation`. Only the Codex copy has an `agents/` folder in a skill; in `config` it does what `disable-model-invocation` does.
-- **`references/connect.md`.** The steps to connect each client. Every skill but `config` has its own copy, and every copy is the same file.
+- **`references/connect.md`.** The steps to connect each client. Every skill but `config` and `open` has its own copy, and every copy is the same file.
+- **`references/side-panel.md`.** What changes in Claude in Chrome's side panel, and the pages, their keys and the ticker page's graphs. `skills/open/references/site-map.md` has every key and the graphs of the GEX explorer, and is generated too, with `more` as the script's argument. Every skill but `config` has its own copy, and every copy is the same file. The part below "Generated from the site" comes from `frontend/scripts/plugin-pages.ts` of the Owl Mastery repository. Never edit that part by hand.
+- **`references/page-notes.md`.** How to put notes on a page of the site with one script, and what to answer when that is not possible. Copied like `side-panel.md`. The stops are the ones of the site's `owlNotes.point`: change both together.
+- **`skills/report/assets/story.html` and `scripts/story.sh`, `story.ps1`.** The page of a story and the scripts that fill it in. The page allows only its own style and script, by their hashes. `scripts/test-story.sh` tests them, and `check-sync.sh` runs it. A story's command asks for permission in Claude Code: a rule in `allowed-tools` matches the script, but Claude Code asks about any command with JSON in it.
 - **`references/older-server.md`.** Each skill has its own, or none.
 - **`skills/start/references/fewer-prompts.md`.** It is about Claude Code alone, and says so at its top. It is copied like the rest.
 - **`skills/learn/references/terms.md`.** Generated from the glossary and the Learn guides of owlmastery.com. Never edit it by hand.
 
 Run `scripts/check-sync.sh` with the path of the Codex repository. It checks that:
 
-- every copy of `connect.md` is the same, and the two `skills/` folders differ only as above;
+- every copy of `connect.md` is the same, and so is every copy of `side-panel.md` and `page-notes.md`, which no skill but `config` lacks;
+- the two `skills/` folders differ only as above;
 - every file that names the version has the same one;
 - only `config` may save settings, and only `memory` and `report` notes and files, without a prompt, and no skill may save a list or send a ticket without one;
 - no description is over 1,024 characters, and its "Not for" sentence ends by character 400, because some apps cut a description at about 410;
 - the plugin folder holds no evals.
 
-Pass the path of the Owl Mastery repository as the second argument, and it also checks that `terms.md` matches the site. `.github/workflows/check.yml` runs the script, with `claude plugin validate`, on each pull request and each push to `main`.
+Pass the path of the Owl Mastery repository as the second argument, and it also checks that `terms.md`, `site-map.md` and the generated part of `side-panel.md` match the site. `.github/workflows/check.yml` runs the script, with `claude plugin validate`, on each pull request and each push to `main`.
 
 ### Test against localhost
 
@@ -169,7 +175,7 @@ claude plugin validate .
 claude plugin validate plugins/owlmastery
 ```
 
-To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The twelve skills add about 3,000 tokens to every session. A skill's body loads only when it fires: about 5,400 tokens for `levels`, 5,000 for `greeks`, 3,500 for `market`, 3,300 for `screen`, 2,900 for `brief`, 2,800 for `learn`, 2,300 for `report`, 2,000 for `start`, 1,900 for `support`, 1,600 for `memory`, 1,400 for `lists` and 770 for `config`. These are the projected figures of Claude Code 2.1.358 for version 0.15.0.
+To see the token cost, install the plugin and run `claude plugin details owlmastery`, or run `claude --plugin-dir plugins/owlmastery plugin details owlmastery` from a checkout. The thirteen skills add about 3,500 tokens to every session. A skill's body loads only when it fires: about 6,300 tokens for `levels`, 5,100 for `greeks`, 4,000 for `market`, 3,700 for `report`, 3,600 for `screen`, 3,100 for `brief`, 3,000 for `memory`, 2,900 for `learn`, 2,400 for `lists`, 2,000 for `start`, 1,900 for `support`, 850 for `config` and 660 for `open`. These are the projected figures of Claude Code 2.1.358 on 2026-12-26.
 
 The suite in `evals/` has two kinds of case. Trigger cases check that the right skill fires, and behaviour cases check the answer against mocked tools. Both run a model: run the trigger cases on a small one, and the behaviour cases on the one your users run.
 
@@ -205,17 +211,19 @@ plugins/owlmastery/
   icon.png                          the plugin icon
   LICENSE                           the same license, shipped with the plugin
   README.md                         the user-facing description
+  skills/*/references/              side-panel.md and page-notes.md in every skill but config, all the same
   skills/levels/                    SKILL.md, references/glossary.md, connect.md and older-server.md
   skills/greeks/                    SKILL.md, references/glossary.md, connect.md and older-server.md
   skills/market/                    SKILL.md, references/connect.md and older-server.md
   skills/screen/                    SKILL.md, references/connect.md and older-server.md
   skills/brief/                     SKILL.md, references/connect.md and older-server.md
   skills/lists/                     SKILL.md and references/connect.md
+  skills/open/                      SKILL.md, references/site-map.md (generated)
   skills/learn/                     SKILL.md, references/terms.md (generated), connect.md and older-server.md
   skills/start/                     SKILL.md, references/connect.md and fewer-prompts.md
   skills/config/                    SKILL.md, opened only by /owlmastery:config
   skills/memory/                    SKILL.md, references/connect.md and older-server.md
-  skills/report/                    SKILL.md and references/connect.md
+  skills/report/                    SKILL.md, references/connect.md, assets/story.html, scripts/story.sh and story.ps1
   skills/support/                   SKILL.md and references/connect.md
 ```
 

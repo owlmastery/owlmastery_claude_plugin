@@ -1,0 +1,127 @@
+{
+ "tools": [
+  {
+   "name": "tabs_context",
+   "description": "The tabs you can use: id, title and address, and which one the user is looking at.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "navigate",
+   "description": "Go to an address in a tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "tabId": {
+      "type": "number",
+      "description": "The tab to act on."
+     }
+    },
+    "required": [
+     "url",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "name": "computer",
+   "description": "Use the mouse and keyboard in a tab. action `key` presses keys, separated by spaces, such as \"a b\" for a and then b. `left_click` clicks an element by its ref.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "left_click",
+       "type",
+       "key",
+       "scroll",
+       "screenshot",
+       "wait"
+      ]
+     },
+     "text": {
+      "type": "string",
+      "description": "The text to type or the keys to press."
+     },
+     "ref": {
+      "type": "string"
+     },
+     "tabId": {
+      "type": "number",
+      "description": "The tab to act on."
+     }
+    },
+    "required": [
+     "action",
+     "tabId"
+    ]
+   }
+  },
+  {
+   "name": "get_page_text",
+   "description": "The text of the page in a tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number",
+      "description": "The tab to act on."
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "name": "read_page",
+   "description": "The elements of the page in a tab, each with a ref.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tabId": {
+      "type": "number",
+      "description": "The tab to act on."
+     }
+    },
+    "required": [
+     "tabId"
+    ]
+   }
+  },
+  {
+   "name": "form_input",
+   "description": "Set the value of a field, a checkbox or a switch by its ref.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "string"
+     },
+     "value": {
+      "type": [
+       "string",
+       "boolean",
+       "number"
+      ]
+     },
+     "tabId": {
+      "type": "number",
+      "description": "The tab to act on."
+     }
+    },
+    "required": [
+     "ref",
+     "value",
+     "tabId"
+    ]
+   }
+  }
+ ]
+}

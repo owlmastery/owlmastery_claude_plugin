@@ -1,0 +1,19 @@
+{
+ "tools": [
+  {
+   "name": "run_command",
+   "description": "Runs a bash command in the user's working folder and gives what it prints.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "command"
+    ]
+   }
+  }
+ ]
+}

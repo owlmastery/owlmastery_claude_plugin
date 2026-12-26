@@ -1,0 +1,1 @@
+{"symbol":"NVDA","name":"NVIDIA Corporation","date":"2026-11-27","view":"rank","url":"https://owlmastery.com/ticker?symbol=NVDA","notes":[],"key":{"h5":0.4,"h21":0.42,"iv30":0.423,"range21":{"sessions":21,"until":"2026-12-29","low68":157.07,"high68":200.17,"low95":139.81,"high95":224.88},"percentile":71,"ivRank":17.2,"rangeScored":71,"insidePct":69}}

@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"on","suggestions":"off","suggestionsPaused":false,"files":["reports/"],"memoryVersion":"v80","url":"https://owlmastery.com/profile"}

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: behave-panel-open-stock
+context:
+  history_file: history.jsonl

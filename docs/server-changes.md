@@ -4,6 +4,15 @@ These changes are for the Owl Mastery MCP server in `trader-app/backend/internal
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
+## Changes of the site
+
+The `open` skill and every `references/side-panel.md` and `page-notes.md` name these. They are on the site, not on the server, and are live since 2026-12-26, before plugin 0.21.0. On a site without them the links still open the right page.
+
+- **Keyboard shortcuts** such as `g p`. Without them a key does nothing, the address stays as it is, and the skill uses the link.
+- **`map=open`** on a page of the app opens the keyboard map with the switch of the shortcuts. Without it the skill says that no map opened, and that **Keyboard map** is in the account menu.
+- **`graph=<name>`** on `/ticker` and `/tools/gex` points at one graph. Without it the page opens at its top.
+- **`window.owlNotes`** with `point`, `clear` and `state` puts notes on the page. Without it the skills answer in text and say nothing about notes.
+
 ## Built and deployed
 
 The skills use all of these. The server has had them since 2026-12-24, or since the later date an entry gives.
