@@ -1,0 +1,1 @@
+{"notes":[{"id":71,"text":"Always open the GEX explorer when I ask for gex","savedOn":"2026-12-26"}],"memoryVersion":"v71","message":"Saved: “Always open the GEX explorer when I ask for gex”.","url":"https://owlmastery.com/profile"}

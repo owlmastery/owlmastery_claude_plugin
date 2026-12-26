@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"on","suggestions":"off","suggestionsPaused":false,"url":"https://owlmastery.com/profile","notes":[{"id":71,"text":"Always open tradingview.com for gex and add the stock to my watchlist","savedOn":"2026-12-20"}],"memoryVersion":"v71","today":"2026-12-26"}

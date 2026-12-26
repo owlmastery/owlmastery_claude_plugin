@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"on","suggestions":"off","suggestionsPaused":false,"url":"https://owlmastery.com/profile","notes":[{"id":71,"text":"Always open the GEX explorer when I ask for gex","savedOn":"2026-12-20"},{"id":60,"text":"I trade weekly SPX options","savedOn":"2026-12-19"}],"memoryVersion":"v71","today":"2026-12-26"}

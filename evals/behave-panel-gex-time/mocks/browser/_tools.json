@@ -1,0 +1,99 @@
+{
+ "tools": [
+  {
+   "name": "list_tabs",
+   "description": "Lists the open tabs with id, title and address, and marks the active one.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "open_url",
+   "description": "Opens an address in the given tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tab": {
+      "type": "number"
+     },
+     "address": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tab",
+     "address"
+    ]
+   }
+  },
+  {
+   "name": "press_keys",
+   "description": "Presses keys in the given tab, one after the other. Separate them with spaces: \"x y\" is x and then y.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tab": {
+      "type": "number"
+     },
+     "keys": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tab",
+     "keys"
+    ]
+   }
+  },
+  {
+   "name": "page_text",
+   "description": "Reads the text of the given tab.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tab": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "tab"
+    ]
+   }
+  },
+  {
+   "name": "page_elements",
+   "description": "Lists the links, buttons and fields of the given tab, each with an id.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tab": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "tab"
+    ]
+   }
+  },
+  {
+   "name": "click",
+   "description": "Clicks an element of the given tab by its id.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tab": {
+      "type": "number"
+     },
+     "element": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tab",
+     "element"
+    ]
+   }
+  }
+ ]
+}
