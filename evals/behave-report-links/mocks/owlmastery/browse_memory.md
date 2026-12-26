@@ -1,0 +1,1 @@
+{"file":{"id":81,"path":"report","about":"What goes in my report","savedOn":"2026-12-20","body":"1. SPX against its levels\n2. The closes of my chip stocks: [[lists/chips]]"},"links":[{"id":80,"path":"lists/chips","about":"The chip stocks I follow","savedOn":"2026-12-20","body":"- NVDA\n- AMD"}],"url":"https://owlmastery.com/profile"}

@@ -1,0 +1,1 @@
+{"notes":[{"id":43,"text":"I never hold a position over earnings","savedOn":"2026-12-22"},{"id":41,"text":"I mostly trade weekly SPX options","savedOn":"2026-12-20"}],"memoryVersion":"v43","message":"That is already in your Owl Mastery memory: “I mostly trade weekly SPX options”, saved on 2026-12-20. Nothing changed.","url":"https://owlmastery.com/profile"}

@@ -1,0 +1,1 @@
+{"notes":[{"id":52,"text":"I only trade ACME calls","savedOn":"2026-12-25"},{"id":43,"text":"I never hold a position over earnings","savedOn":"2026-12-22"}],"memoryVersion":"v52","message":"Updated: “I mostly trade weekly SPX options” is now “I only trade ACME calls”.","url":"https://owlmastery.com/profile"}

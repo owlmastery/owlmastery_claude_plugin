@@ -1,6 +1,6 @@
 # MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0 or 0.17.0, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0, 0.17.0 or 0.18.0, proposed, and not proposed.
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
@@ -121,6 +121,17 @@ The server goes live before the plugin.
 
 - **`list_watchlists`** takes `symbols` (1 to 100) and answers in `lookup`: `found`, the lists and portfolios that hold each; `addTo`, up to three lists an add suits, best first; `clear`, whether the first is the evident choice; `newList` and `note`. Each list has its `size`, a portfolio its `url`. Without it, the skills read the lists' tickers.
 - **`search_tickers`** takes `order` (`market-cap`), `sector` and `symbolsOnly`, and `limit` up to 100. Its rows and those of `get_ticker_levels` have `marketCap` (`usd` and `date`).
+
+## With plugin 0.18.0
+
+The server goes live before the plugin.
+
+- **`memoryVersion`** is in the answers of `get_preferences`, `update_memory`, and `browse_memory` without a path. `update_memory` takes it with `remember` and with a new file. When something was saved that the chat was not shown, nothing is saved, and the error lists what to compare with. After a refusal, the next call without the field passes for 10 minutes, for an app with an older tool list.
+- **`update_memory`** takes `remember` and `file` in one call when the note points to that file with `[[path]]`: both are saved, or neither. `check` in the answer says what to look at next. The same words are never saved twice.
+- **`browse_memory`** takes `withLinks`: the files that the opened one points to come with their text, up to 5 files and 8,000 characters.
+- **`get_preferences`** has `today`, the market's date.
+- **Recently deleted:** replaced and forgotten texts stay 30 days on the Profile page. No tool reads or restores them.
+- **`list_watchlists`** also reads portfolios that the user hid, marked `hidden`. On an older server they are missing from the answer, and nothing in it says so.
 
 ## Proposed
 

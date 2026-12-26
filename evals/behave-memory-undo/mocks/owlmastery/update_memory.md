@@ -1,0 +1,1 @@
+{"notes":[{"id":41,"text":"I mostly trade weekly SPX options","savedOn":"2026-12-20"}],"files":["report"],"memoryVersion":"v42","file":{"id":42,"path":"report","about":"What goes in my report","savedOn":"2026-12-25"},"message":"Saved the file “report” (What goes in my report).","url":"https://owlmastery.com/profile"}

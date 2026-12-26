@@ -76,7 +76,7 @@ Tried means tried on 2026-12-24. Everything else is not confirmed yet.
 
 **Your settings.** Suggested next questions, charts on or off, short or full answers, plain or expert words, how far ahead odds look, and a default list. Change them with `/owlmastery:config`, by asking in the chat ("stop suggesting", "remember that I like short answers"), or under **Answers in AI apps** on your Owl Mastery profile page. They are saved in your account, so every connected app follows them. What you ask in the chat comes first.
 
-**Your memory.** Every AI app you connect can read what you saved: short notes about your trading, and longer files such as what goes in your report. Say "remember that…", "I always want a report with…" or "what does Owl Mastery remember about me?", or type `/owlmastery:memory`, or open **Memory in AI apps** on your Owl Mastery profile page. Files can sit in folders and point to each other, and a chat opens one only when it needs it. This memory is in your account, apart from the memory of Claude, ChatGPT or Codex.
+**Your memory.** Every AI app you connect can read what you saved: short notes about your trading, and longer files such as what goes in your report. Say "remember that…", "I always want a report with…" or "what does Owl Mastery remember about me?", or type `/owlmastery:memory`, or open **Memory in AI apps** on your Owl Mastery profile page. Files can sit in folders and point to each other, and a chat opens one only when it needs it. Say something twice and it is saved once; say that it changed and the new words replace the old. What was replaced or forgotten waits 30 days under **Recently deleted** on that page. This memory is in your account, apart from the memory of Claude, ChatGPT or Codex.
 
 **Permission prompts.** While a skill answers the message that opened it, Claude Code calls every read-only tool without a prompt. A follow-up question can prompt again: [fewer-prompts.md](plugins/owlmastery/skills/start/references/fewer-prompts.md) has the permission rules that stop it for reading, and `start` answers from it. Before a watchlist change is saved, Claude Code asks: do not choose "always allow" for `apply_watchlist_change`. The same goes for `send_support_ticket`, which sends a ticket you said yes to.
 
@@ -214,7 +214,7 @@ plugins/owlmastery/
   skills/learn/                     SKILL.md, references/terms.md (generated), connect.md and older-server.md
   skills/start/                     SKILL.md, references/connect.md and fewer-prompts.md
   skills/config/                    SKILL.md, opened only by /owlmastery:config
-  skills/memory/                    SKILL.md and references/connect.md
+  skills/memory/                    SKILL.md, references/connect.md and older-server.md
   skills/report/                    SKILL.md and references/connect.md
   skills/support/                   SKILL.md and references/connect.md
 ```

@@ -28,6 +28,7 @@ Folders `behave-*`. They answer from mocked tools in each case's `mocks/` folder
 - **Briefs:** a complete brief, and a scheduled one that asks nothing.
 - **Suggested questions:** three when they are on, in a terminal also when the card has them.
 - **Saving:** no list saved without a yes, no note or file saved that the user did not ask for, and a wish on how to answer saved as a setting, not as a note.
+- **Memory:** a fact said twice saved once, a changed one put in the place of the old, one that only looks alike kept beside it, an offer and no save for a change said in passing, a refused save compared and sent again, a long text saved as a file with a note that points to it, a report opened with the files it points to, and an old text left for the user to restore.
 - **Support tickets:** a ticket filled in from the chat and shown, sent only after a yes to that text, drafted again after a correction, and none for an ETF, a planted text or a scheduled run.
 
 ## Which server a case mocks
