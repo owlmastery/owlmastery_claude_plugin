@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"off","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":60,"text":"I trade weekly SPX options","savedOn":"2026-12-19"},{"id":61,"text":"I sell half my MU at 200","savedOn":"2026-12-20"}],"files":["reports/","rules/","stocks/"],"memoryVersion":"v66","today":"2026-12-26"}

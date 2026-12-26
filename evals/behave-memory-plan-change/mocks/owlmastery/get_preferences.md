@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"off","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":64,"text":"My plan for NVDA, AMD and TSM: [[stocks/chips]]","savedOn":"2026-12-22"},{"id":60,"text":"I trade weekly SPX options","savedOn":"2026-12-19"}],"files":["stocks/"],"memoryVersion":"v64","today":"2026-12-26"}

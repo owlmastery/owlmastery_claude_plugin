@@ -1,6 +1,6 @@
 # MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0, 0.17.0, 0.18.0 or 0.19.0, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0, 0.17.0, 0.18.0, 0.19.0 or 0.20.0, proposed, and not proposed.
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
@@ -142,6 +142,13 @@ The server goes live before the plugin. No tool, input or field is new, so an ol
 - **Refusals:** a note, a description or a changed text with a password, a key or a web link, and a note with a price of the day. Each error says why.
 - **`path`** takes č, ć, š, ž and đ, and saves them as c, s, z and dj.
 - **`forgetAll` with `confirmed`** takes `memoryVersion`. When something was saved since the question, nothing is forgotten and `needsYes` comes again.
+
+## With plugin 0.20.0
+
+The server goes live before the plugin. `memory` has a line for an older server in `references/older-server.md`.
+
+- **`search` of `browse_memory`** takes up to 10 tickers or words and answers `found`: the notes and the files that have any of them, with up to three lines of each file. A symbol also finds the company's stored name, and the name its symbol; any other word finds what starts with it.
+- **`update_memory`** asks for a note that names the tickers of the file it points to, and no longer sends the app to other texts when only that note changes with its file.
 
 ## Proposed
 

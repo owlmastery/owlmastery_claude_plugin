@@ -1,0 +1,1 @@
+{"file":{"id":63,"path":"stocks/chips","about":"My plan for NVDA, AMD and TSM","savedOn":"2026-12-22","body":"I watch NVDA, AMD and TSM together.\nIf NVDA falls below its put support, I check the other two before I buy."},"url":"https://owlmastery.com/profile"}
