@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests the story page of the report skill: scripts/story.sh with every awk on this computer, and story.ps1 when
-# PowerShell is there. It writes only into a scratch folder.
+# Tests the story page of the report skill: scripts/story.sh with every awk on this computer, story.ps1 when
+# PowerShell is there, and what the page draws when node is. It writes only into a scratch folder.
 # Usage: scripts/test-story.sh
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -157,6 +157,11 @@ if [ "$(id -u)" -ne 0 ]; then
   mkdir "$folder" && chmod 555 "$folder"
   refuses 'a closed folder' x 'cannot be written to' "$(text a)"
 fi
+
+if command -v node > /dev/null; then
+  checks=$((checks + 1))
+  node "$here/scripts/test-story-page.mjs" "$report/assets/story.html" || status=1
+else echo "no node here: what the page draws was not tested"; fi
 
 # Both scripts have the same fields.
 fields() { sed -n '/story v=1 /,/^graph type=/p' "$1" | sed "s/^fields='//; s/'\$//"; }

@@ -1,0 +1,1 @@
+NVDA (NVIDIA Corporation) vanna exposure by strike on 2026-11-25. Spot $149.30. Total $175.99M of dealer delta per 1 point rise of implied volatility. The largest strikes: $200 (+$31.25M), $180 (+$24.92M), $175 (+$19.40M). The chart on Owl Mastery: https://owlmastery.com/tools/greeks?symbol=NVDA&view=explorer&greek=vex&tab=strike

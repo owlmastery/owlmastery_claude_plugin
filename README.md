@@ -134,7 +134,7 @@ Run `scripts/check-sync.sh` with the path of the Codex repository. It checks tha
 - the two `skills/` folders differ only as above;
 - every file that names the version has the same one;
 - only `config` may save settings, and only `memory` and `report` notes and files, without a prompt, and no skill may save a list or send a ticket without one;
-- no description is over 1,024 characters, and its "Not for" sentence ends by character 400, because some apps cut a description at about 410;
+- no description is over 1,024 characters, an example in double quotes ends by character 330, because some apps cut there, and the "Not for" sentence follows it and ends by character 400, because others cut at about 410;
 - the plugin folder holds no evals.
 
 Pass the path of the Owl Mastery repository as the second argument, and it also checks that `terms.md`, `site-map.md` and the generated part of `side-panel.md` match the site. `.github/workflows/check.yml` runs the script, with `claude plugin validate`, on each pull request and each push to `main`.

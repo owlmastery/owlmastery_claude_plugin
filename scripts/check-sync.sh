@@ -21,6 +21,15 @@ not_for_in_time() { # name, description
   [ "$end" -le 400 ] || fail "the \"Not for\" sentence of $1 ends at character $end, after 400"
 }
 
+# Some apps cut it at about 330, before what it is not for, so a user's own words must come by then.
+example_in_time() { # name, description
+  [ "$1" != config ] || return 0 # only the user starts it
+  local start="${2%%Not for *}"
+  [ "$start" != "$2" ] || { fail "$1 has no \"Not for\" sentence"; return 0; }
+  start="${start:0:330}"
+  [[ "$start" =~ \"[^\"]+\" ]] || fail "$1 has no example in quotes before \"Not for\" and by character 330"
+}
+
 # Every skill's references/connect.md is the same file, and so are side-panel.md and page-notes.md there.
 for name in connect side-panel page-notes; do
   first=""
@@ -128,6 +137,7 @@ for f in "$skills"/*/SKILL.md; do
   [ "$length" -gt 0 ] || fail "$name has no description in quotes"
   [ "$length" -le 1024 ] || fail "the description of $name has $length characters, more than 1,024"
   not_for_in_time "$name" "$description"
+  example_in_time "$name" "$description"
 done
 
 # The evals stay outside the package.

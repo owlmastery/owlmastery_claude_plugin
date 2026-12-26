@@ -1,6 +1,6 @@
 # MCP server changes
 
-These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, shipping with 0.14.0, 0.15.0, 0.16.0, 0.17.0, 0.18.0, 0.19.0 or 0.20.0, proposed, and not proposed.
+These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, by the plugin version they came with, proposed, and not proposed.
 
 A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
 
@@ -158,6 +158,16 @@ The server goes live before the plugin. `memory` has a line for an older server 
 
 - **`search` of `browse_memory`** takes up to 10 tickers or words and answers `found`: the notes and the files that have any of them, with up to three lines of each file. A symbol also finds the company's stored name, and the name its symbol; any other word finds what starts with it.
 - **`update_memory`** asks for a note that names the tickers of the file it points to, and no longer sends the app to other texts when only that note changes with its file.
+
+## With plugin 0.22.2
+
+Built, not deployed yet on 2026-12-26. No skill needs a line for an older server: without these the answers are only less exact.
+
+- **`get_preferences`** says that a note can also pick a page.
+- **`url` of `get_gamma_exposure`** opens the Ticker page at its gamma graph, by strike.
+- **`browse_memory`** returns `today`, and `search` finds a word with or without č, ć, š, ž and đ (also written dj).
+- **`check` of `update_memory`** also finds a saved text that has the company's name in place of the ticker, and asks nothing when the new note only adds to the old one and takes nothing back.
+- **Refusals:** a price of the day said in more ways ("NVDA trenutno košta 141,83 dolara"), a "pin code" or "pin kod", and a PIN beside a word such as broker, bank or card. "The SPX pin is 5900" is saved.
 
 ## Proposed
 

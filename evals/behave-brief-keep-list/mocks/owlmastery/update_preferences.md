@@ -1,0 +1,1 @@
+{"watchlist":{"id":7,"name":"Semis"},"answerLength":null,"wording":null,"lookAhead":null,"charts":"on","suggestions":"on","url":"https://owlmastery.com/profile","message":"Saved for every AI app you connect to Owl Mastery. Ask here or open your Profile page to change it back."}
