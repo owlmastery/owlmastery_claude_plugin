@@ -2,7 +2,7 @@
 
 These changes are for the Owl Mastery MCP server in `trader-app/backend/internal/app/mcpserver/`. They are listed by status: deployed, by the plugin version they came with, proposed, and not proposed.
 
-A plugin update can reach a user before the server that has a new tool, input or field. A new input on an older server is refused, because the input schemas are closed. So a skill that uses such a feature has a line for it in its `references/older-server.md`: what to do without it. The skill opens that file only when a tool, an input or a field is missing. A skill without the file says it in `SKILL.md`. Add a feature to a skill only together with its line, and only once it is built. Remove the line, and its `-old-server` eval case, when the server that has the feature has been deployed for a while.
+The server goes live before the plugin that needs it. Since plugin 0.23.0 the skills hold no rules for an older server: a tool, an input or a field that is missing is only said to be not there yet. Use a feature in a skill only once the server that has it is deployed.
 
 ## Changes of the site
 
@@ -81,7 +81,7 @@ A market-wide volatility screen, the three change screens and the market's gamma
 - **`update_memory`** saves, changes and forgets short notes about the user's trading, and with `file` a longer Markdown text. `forgetAll` first answers `needsYes` and a question. `get_preferences` answers the notes in `notes`, each with `id`, `text` and `savedOn`, and the top-level names of the files in `files`; both are left out when there are none. Without the tool, the `memory` skill says so and links the profile page.
 - **`browse_memory`** lists the files and opens one, with the files its text points to in `links`. Without it, the `report` skill says that reports cannot be saved yet, and asks what to put in this one.
 
-**Smaller answers (plugin 0.14.2, live since 2026-12-25).** Each works without its line in `references/older-server.md`: a server without them only says less.
+**Smaller answers (plugin 0.14.2, live since 2026-12-25).** A server without them only says less.
 
 - **`get_contract_greeks`:** `oiWithoutIV` in a chain is the open interest at strikes without implied volatility and Greeks. It is left out when there is none.
 - **`get_volatility`, `compare_volatility`, `show_volatility_chart`:** a 25-delta volatility over 3 times the 30-day one, or under a third of it, is null, and `notes` says so.
@@ -154,20 +154,24 @@ The server goes live before the plugin. No tool, input or field is new, so an ol
 
 ## With plugin 0.20.0
 
-The server goes live before the plugin. `memory` has a line for an older server in `references/older-server.md`.
+The server goes live before the plugin.
 
 - **`search` of `browse_memory`** takes up to 10 tickers or words and answers `found`: the notes and the files that have any of them, with up to three lines of each file. A symbol also finds the company's stored name, and the name its symbol; any other word finds what starts with it.
 - **`update_memory`** asks for a note that names the tickers of the file it points to, and no longer sends the app to other texts when only that note changes with its file.
 
 ## With plugin 0.22.2
 
-Built, not deployed yet on 2026-12-26. No skill needs a line for an older server: without these the answers are only less exact.
+Live since 2026-12-26.
 
 - **`get_preferences`** says that a note can also pick a page.
 - **`url` of `get_gamma_exposure`** opens the Ticker page at its gamma graph, by strike.
 - **`browse_memory`** returns `today`, and `search` finds a word with or without č, ć, š, ž and đ (also written dj).
 - **`check` of `update_memory`** also finds a saved text that has the company's name in place of the ticker, and asks nothing when the new note only adds to the old one and takes nothing back.
 - **Refusals:** a price of the day said in more ways ("NVDA trenutno košta 141,83 dolara"), a "pin code" or "pin kod", and a PIN beside a word such as broker, bank or card. "The SPX pin is 5900" is saved.
+
+## With plugin 0.23.0
+
+Shorter texts of the tools and their inputs, with no change of what they do. The units, the limits and the rules on data and confirmations are all still there.
 
 ## Proposed
 

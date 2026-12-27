@@ -144,25 +144,30 @@ done
 [ ! -e "$plugin/evals" ] || fail "plugins/owlmastery holds an evals folder, which would ship with the plugin"
 
 # The learn skill's terms are generated from the site's glossary, and the pages, keys and graphs at the end of
-# side-panel.md from its keymap. This needs bun and the site's node_modules.
+# side-panel.md, with the table of pages in the open skill, from its keymap. This needs bun and the site's node_modules.
 app="${2:-}"
 if [ -n "$app" ]; then
-  terms="$(mktemp)"
+  terms="$(mktemp -d)"
   pages="$(mktemp)"
   more="$(mktemp)"
-  trap 'rm -f "$terms" "$pages" "$more"' EXIT
-  if ! (cd "$app/frontend" && bun scripts/plugin-terms.ts) > "$terms"; then
+  trap 'rm -rf "$terms" "$pages" "$more"' EXIT
+  if ! (cd "$app/frontend" && bun scripts/plugin-terms.ts "$terms"); then
     echo "could not generate the terms from $app"
     status=1
-  elif ! cmp -s "$terms" "$skills/learn/references/terms.md"; then
-    echo "skills/learn/references/terms.md is behind the site: generate it again with frontend/scripts/plugin-terms.ts"
-    status=1
+  else
+    for f in "$terms"/terms-*.md "$skills"/learn/references/terms-*.md; do
+      name="$(basename "$f")"
+      cmp -s "$terms/$name" "$skills/learn/references/$name" || fail "skills/learn/references/$name is behind the site: write it again with frontend/scripts/plugin-terms.ts"
+    done
   fi
   if ! (cd "$app/frontend" && bun scripts/plugin-pages.ts && bun scripts/plugin-pages.ts more > "$more") > "$pages"; then
     echo "could not generate the pages from $app"
     status=1
   elif ! cmp -s "$pages" <(sed -n '/^<!-- Generated from the site/,$p' "$skills/open/references/side-panel.md"); then
     echo "the end of side-panel.md is behind the site: write it again with frontend/scripts/plugin-pages.ts"
+    status=1
+  elif ! cmp -s <(sed -n '/^| Page |/,/^$/p' "$pages") <(sed -n '/^| Page |/,/^$/p' "$skills/open/SKILL.md") || ! cmp -s <(grep '^Graphs on Ticker' "$pages") <(grep '^Graphs on Ticker' "$skills/open/SKILL.md"); then
+    echo "the table of pages in skills/open/SKILL.md is behind the site: copy it from side-panel.md"
     status=1
   elif ! cmp -s "$more" "$skills/open/references/site-map.md"; then
     echo "skills/open/references/site-map.md is behind the site: write it again with frontend/scripts/plugin-pages.ts more"

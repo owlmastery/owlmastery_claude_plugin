@@ -46,6 +46,3 @@ A case mocks only the tools it needs. Its list of tools is one of these:
 
 - **`evals/mocks/owlmastery/_tools.json`**, the server's own `tools/list`, shared by every case without a list of its own.
 - **A short list of the case's own**, most of them with tool texts of an older server.
-- **An older server**, which refuses a new input or lacks a new tool or field: the cases whose name ends in `-old-server`, `behave-screen-two-truncated`, `behave-greeks-server-not-updated`, `behave-week-stock`, `behave-week-stock-next-page` and `behave-week-index`. The `-old-server` cases for what 0.12.0 and later versions added have the whole tool list of the server without it, but for `behave-iv-rank-old-server` and `behave-pro-required-old-server`, which have two tools each.
-
-Most skills keep what to do on an older server in `references/older-server.md`, so an `-old-server` case needs `Read` in `allowed_tools`.

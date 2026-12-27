@@ -113,7 +113,7 @@ The server describes the inputs of its tools itself, so the skills name the tool
 - **Why `memory` and `report` list `update_memory`.** The user already asked for the save. Claude Code asks before it opens a skill that lists tools, and that list holds for the message that opened it, so both skills are opened again for a later message. No prompt then stands between a page that Claude reads and the user's memory, only the tool's description and the skill, so the answer shows the words that were saved.
 - **Watchlists.** `change_watchlist` (a preview) and `apply_watchlist_change` (the save) exist only on a connection the user allowed that for. Claude Code asks before `apply_watchlist_change`, because no skill lists it in `allowed-tools`: keep it so.
 - **Support tickets.** `send_support_ticket` sends a ticket that `draft_support_ticket` filled in, and refuses any other text than the draft's. No skill lists it in `allowed-tools`, so Claude Code asks before it too: keep it so.
-- **An older server.** A plugin update can arrive before the server's. Six skills have `references/older-server.md`, which says what to do when a tool, an input or a field is not there yet; the others say it in `SKILL.md`. [docs/server-changes.md](docs/server-changes.md) lists those tools, inputs and fields, with the date the server got them.
+- **The server goes first.** The skills name the tools, inputs and fields of the live server and hold no rules for an older one. Deploy the server before you publish a plugin that needs something new of it. [docs/server-changes.md](docs/server-changes.md) lists what each version needed.
 
 ### Keep the skills in sync
 
@@ -124,9 +124,9 @@ The skills in `plugins/owlmastery/skills/` also ship in the Codex plugin reposit
 - **`references/side-panel.md`.** What changes in Claude in Chrome's side panel, and the pages, their keys and the ticker page's graphs. `skills/open/references/site-map.md` has every key and the graphs of the GEX explorer, and is generated too, with `more` as the script's argument. Every skill but `config` has its own copy, and every copy is the same file. The part below "Generated from the site" comes from `frontend/scripts/plugin-pages.ts` of the Owl Mastery repository. Never edit that part by hand.
 - **`references/page-notes.md`.** How to put notes on a page of the site with one script, and what to answer when that is not possible. Copied like `side-panel.md`. The stops are the ones of the site's `owlNotes.point`: change both together.
 - **`skills/report/assets/story.html` and `scripts/story.sh`, `story.ps1`.** The page of a story and the scripts that fill it in. The page allows only its own style and script, by their hashes. `scripts/test-story.sh` tests them, and `check-sync.sh` runs it. A story's command asks for permission in Claude Code: a rule in `allowed-tools` matches the script, but Claude Code asks about any command with JSON in it.
-- **`references/older-server.md`.** Each skill has its own, or none.
 - **`skills/start/references/fewer-prompts.md`.** It is about Claude Code alone, and says so at its top. It is copied like the rest.
-- **`skills/learn/references/terms.md`.** Generated from the glossary and the Learn guides of owlmastery.com. Never edit it by hand.
+- **`skills/learn/references/terms-*.md`.** Generated from the glossary and the Learn guides of owlmastery.com by `frontend/scripts/plugin-terms.ts` of the Owl Mastery repository: `terms-basics.md` has the terms people ask for most, the others all terms by first letter, so an answer reads one small file. Never edit them by hand.
+- **`skills/open/SKILL.md`.** Its table of pages and its line of graphs are the ones of `side-panel.md`: copy them from there.
 
 Run `scripts/check-sync.sh` with the path of the Codex repository. It checks that:
 
@@ -137,7 +137,7 @@ Run `scripts/check-sync.sh` with the path of the Codex repository. It checks tha
 - no description is over 1,024 characters, an example in double quotes ends by character 330, because some apps cut there, and the "Not for" sentence follows it and ends by character 400, because others cut at about 410;
 - the plugin folder holds no evals.
 
-Pass the path of the Owl Mastery repository as the second argument, and it also checks that `terms.md`, `site-map.md` and the generated part of `side-panel.md` match the site. `.github/workflows/check.yml` runs the script, with `claude plugin validate`, on each pull request and each push to `main`.
+Pass the path of the Owl Mastery repository as the second argument, and it also checks that the `terms-*.md` files, `site-map.md`, the table of pages in the `open` skill and the generated part of `side-panel.md` match the site. `.github/workflows/check.yml` runs the script, with `claude plugin validate`, on each pull request and each push to `main`.
 
 ### Test against localhost
 
@@ -212,18 +212,18 @@ plugins/owlmastery/
   LICENSE                           the same license, shipped with the plugin
   README.md                         the user-facing description
   skills/*/references/              side-panel.md and page-notes.md in every skill but config, all the same
-  skills/levels/                    SKILL.md, references/glossary.md, connect.md and older-server.md
-  skills/greeks/                    SKILL.md, references/glossary.md, connect.md and older-server.md
-  skills/market/                    SKILL.md, references/connect.md and older-server.md
-  skills/screen/                    SKILL.md, references/connect.md and older-server.md
-  skills/brief/                     SKILL.md, references/connect.md and older-server.md
+  skills/levels/                    SKILL.md, references/glossary.md and connect.md
+  skills/greeks/                    SKILL.md and references/connect.md
+  skills/market/                    SKILL.md and references/connect.md
+  skills/screen/                    SKILL.md and references/connect.md
+  skills/brief/                     SKILL.md, references/connect.md and schedule.md
   skills/lists/                     SKILL.md and references/connect.md
   skills/open/                      SKILL.md, references/site-map.md (generated)
-  skills/learn/                     SKILL.md, references/terms.md (generated), connect.md and older-server.md
+  skills/learn/                     SKILL.md, references/terms-*.md (generated) and connect.md
   skills/start/                     SKILL.md, references/connect.md and fewer-prompts.md
   skills/config/                    SKILL.md, opened only by /owlmastery:config
-  skills/memory/                    SKILL.md, references/connect.md and older-server.md
-  skills/report/                    SKILL.md, references/connect.md, assets/story.html, scripts/story.sh and story.ps1
+  skills/memory/                    SKILL.md and references/connect.md
+  skills/report/                    SKILL.md, references/connect.md and story-page.md, assets/story.html, scripts/story.sh and story.ps1
   skills/support/                   SKILL.md and references/connect.md
 ```
 
