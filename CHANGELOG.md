@@ -2,6 +2,13 @@
 
 Older versions are in the commit history.
 
+## 0.23.1 (2026-12-27)
+
+- "How was the market this week?" gives the market's own count of stocks above and below their HVL again, not a sum of the sectors, and looks it up once.
+- A question about your list no longer looks up the same levels twice.
+- "What is its status?" names only what the connection can really change.
+- Tests: the case that saves a walk-through answers with the file that was saved.
+
 ## 0.23.0 (2026-12-27)
 
 - Answers cost fewer tokens: the skills, their descriptions and the tools' own texts are shorter, and looking up a term reads one small file instead of the whole glossary.
