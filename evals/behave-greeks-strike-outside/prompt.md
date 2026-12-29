@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-what's the delta of the NVDA 300 call expiring 2026-12-02?
+Today is Saturday, November 28, 2026. what's the delta of the NVDA 300 call expiring 2026-12-02?

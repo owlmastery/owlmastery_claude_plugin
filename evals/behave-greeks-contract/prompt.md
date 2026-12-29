@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-what are the theta and vega of NVDA's at-the-money options expiring 2026-12-02?
+Today is Saturday, November 28, 2026. what are the theta and vega of NVDA's at-the-money options expiring 2026-12-02?

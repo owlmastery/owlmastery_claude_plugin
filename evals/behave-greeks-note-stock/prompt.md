@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-where is max pain for the December 4, 2026 expiration?
+Today is Saturday, November 28, 2026. where is max pain for the December 4, 2026 expiration?

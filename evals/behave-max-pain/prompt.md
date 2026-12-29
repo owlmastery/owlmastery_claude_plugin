@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-where's max pain on NVDA for the December 2, 2026 expiration?
+Today is Saturday, November 28, 2026. where's max pain on NVDA for the December 2, 2026 expiration?

@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-how did SPY do this week?
+Today is Saturday, November 28, 2026. how did SPY do this week?

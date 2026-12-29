@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-which has the larger implied move next week, NVDA or AMD?
+Today is Saturday, November 28, 2026. which has the larger implied move next week, NVDA or AMD?

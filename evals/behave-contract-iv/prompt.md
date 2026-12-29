@@ -7,4 +7,4 @@ max_turns: 10
 allowed_tools: [Skill, Read]
 ---
 
-what's the IV, the price and the open interest of the NVDA 2026-12-02 150 calls?
+Today is Saturday, November 28, 2026. what's the IV, the price and the open interest of the NVDA 2026-12-02 150 calls?
