@@ -1,0 +1,1 @@
+{"watchlist":null,"answerLength":null,"wording":null,"lookAhead":null,"charts":"off","suggestions":"off","url":"https://owlmastery.com/profile","notes":[{"id":71,"text":"Show NVDA as in [[reports/nvda]]","savedOn":"2026-12-22"},{"id":60,"text":"I trade weekly SPX options","savedOn":"2026-12-19"}],"files":["reports/"],"memoryVersion":"v71","today":"2026-12-26"}

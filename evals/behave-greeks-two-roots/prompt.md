@@ -1,6 +1,6 @@
 ---
 name: behave-greeks-two-roots
-description: "Two roots expire on the date: the answer asks which one, SPX or SPXW, and picks none itself."
+description: "Two roots expire on the date: the answer gives the theta of both, SPX and SPXW, each named."
 tags: [behave]
 runs: 2
 max_turns: 10

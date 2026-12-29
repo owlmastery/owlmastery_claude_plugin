@@ -1,0 +1,1 @@
+{"file":{"id":70,"path":"reports/nvda","about":"How to show NVDA","savedOn":"2026-12-22","body":"1. Close and change\n2. Put support, then call resistance, each with its distance\n3. One sentence on the regime"},"url":"https://owlmastery.com/profile"}
